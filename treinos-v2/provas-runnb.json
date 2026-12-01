@@ -1,7 +1,7 @@
 {
  "_leia": "Gerado por sync-provas-runnb.py a partir de https://secure.runnb.ca/calendar/. Nao edite: e regravado. Para corrigir uma prova, ponha a versao certa em provas.json (a lista curada vence).",
- "atualizado": "2026-11-23",
- "geradoEm": "2026-11-23T22:43Z",
+ "atualizado": "2026-12-01",
+ "geradoEm": "2026-12-01T00:08Z",
  "fonte": "https://secure.runnb.ca/calendar/",
  "provas": [
   {
@@ -201,6 +201,21 @@
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   },
   {
+   "id": "runnb-1004938",
+   "nome": "Shediac Lobster Festival: Claw Run / La course des pinces",
+   "cidade": "Shediac, NB",
+   "regiao": "atlantic",
+   "data": "2027-07-04",
+   "dists": [
+    5.0,
+    10.0
+   ],
+   "estado": "aberta",
+   "url": "https://secure.runnb.ca/event/shediac-lobster-festival-claw-run-la-course-des-pinces/1004938/",
+   "fonte": "runnb",
+   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
+  },
+  {
    "id": "runnb-1004928",
    "nome": "New Brunswick Marathon Presented by Saint John LNG",
    "cidade": "Saint John, NB",
@@ -214,6 +229,24 @@
    ],
    "estado": "aberta",
    "url": "https://secure.runnb.ca/event/new-brunswick-marathon-presented-by-saint-john-lng/1004928/",
+   "fonte": "runnb",
+   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
+  },
+  {
+   "id": "runnb-1004937",
+   "nome": "COURSE CARAQUET - Trail Running",
+   "cidade": "Caraquet, NB",
+   "regiao": "atlantic",
+   "data": "2027-08-08",
+   "dists": [
+    1.0,
+    5.0,
+    10.0,
+    25.0,
+    50.0
+   ],
+   "estado": "aberta",
+   "url": "https://secure.runnb.ca/event/course-caraquet-trail-running/1004937/",
    "fonte": "runnb",
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   }
