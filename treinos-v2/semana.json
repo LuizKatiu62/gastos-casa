@@ -1,42 +1,10 @@
 {
- "ate": "2026-12-11",
- "de": "2026-12-05",
+ "ate": "2026-12-12",
+ "de": "2026-12-06",
  "fcMax": 163,
- "gerado": "2026-12-05T22:32:35.003Z",
+ "gerado": "2026-12-06T14:07:44.915Z",
  "limiar": "4:53",
  "sessoes": [
-  {
-   "data": "2026-12-05",
-   "foco": "facil",
-   "km": 7.3,
-   "min": 45,
-   "nome": "05/12 · Rodagem leve 45' · 7.3 km total",
-   "nota": "Total porta a porta 7.3 km. Alongamentos e educativos ANTES do start, relogio parado.",
-   "passos": [
-    {
-     "fim": "time",
-     "lento": 2.3923,
-     "rapido": 2.5773,
-     "texto": "8 min subindo devagar, 6:28–6:58/km. Se chegar ofegante ao fim, foi rapido demais.",
-     "tipo": "warmup",
-     "valor": 480
-    },
-    {
-     "fim": "distance",
-     "lento": 2.7174,
-     "rapido": 2.9586,
-     "texto": "5.4 km em 5:38–6:08/km. Voce deve conseguir falar frases inteiras.",
-     "tipo": "interval",
-     "valor": 5400
-    },
-    {
-     "fim": "time",
-     "texto": "5 min de trote muito leve ate a respiracao normalizar.",
-     "tipo": "cooldown",
-     "valor": 300
-    }
-   ]
-  },
   {
    "data": "2026-12-08",
    "foco": "facil",
@@ -142,6 +110,38 @@
      "texto": "8 min de trote muito leve ate a respiracao normalizar.",
      "tipo": "cooldown",
      "valor": 480
+    }
+   ]
+  },
+  {
+   "data": "2026-12-12",
+   "foco": "facil",
+   "km": 11.6,
+   "min": 65,
+   "nome": "12/12 · Rodagem Z2 · 11.6 km total",
+   "nota": "Total porta a porta 11.6 km. Alongamentos e educativos ANTES do start, relogio parado.",
+   "passos": [
+    {
+     "fim": "time",
+     "lento": 2.3923,
+     "rapido": 2.5773,
+     "texto": "8 min subindo devagar, 6:28–6:58/km. Se chegar ofegante ao fim, foi rapido demais.",
+     "tipo": "warmup",
+     "valor": 480
+    },
+    {
+     "fim": "distance",
+     "lento": 2.7174,
+     "rapido": 2.9586,
+     "texto": "9.7 km em 5:38–6:08/km. Voce deve conseguir falar frases inteiras.",
+     "tipo": "interval",
+     "valor": 9700
+    },
+    {
+     "fim": "time",
+     "texto": "5 min de trote muito leve ate a respiracao normalizar.",
+     "tipo": "cooldown",
+     "valor": 300
     }
    ]
   }
