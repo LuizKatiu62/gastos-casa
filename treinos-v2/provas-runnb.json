@@ -1,24 +1,9 @@
 {
  "_leia": "Gerado por sync-provas-runnb.py a partir de https://secure.runnb.ca/calendar/. Nao edite: e regravado. Para corrigir uma prova, ponha a versao certa em provas.json (a lista curada vence).",
- "atualizado": "2026-12-01",
- "geradoEm": "2026-12-01T00:08Z",
+ "atualizado": "2026-12-08",
+ "geradoEm": "2026-12-08T00:34Z",
  "fonte": "https://secure.runnb.ca/calendar/",
  "provas": [
-  {
-   "id": "runnb-1004847",
-   "nome": "470e Demi-marathon de l'Acadie",
-   "cidade": "Tracadie-Sheila, NB",
-   "regiao": "atlantic",
-   "data": "2026-12-06",
-   "dists": [
-    10.6,
-    21.1
-   ],
-   "estado": "aberta",
-   "url": "https://secure.runnb.ca/event/470e-demi-marathon-de-lacadie/1004847/",
-   "fonte": "runnb",
-   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
-  },
   {
    "id": "runnb-1004924",
    "nome": "Not The Honolulu",
@@ -212,6 +197,22 @@
    ],
    "estado": "aberta",
    "url": "https://secure.runnb.ca/event/shediac-lobster-festival-claw-run-la-course-des-pinces/1004938/",
+   "fonte": "runnb",
+   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
+  },
+  {
+   "id": "runnb-1004939",
+   "nome": "Scollop Festival x Ignite Volleyball Club 5K-10K Fundraiser Race",
+   "cidade": "Richibucto, NB, NB",
+   "regiao": "atlantic",
+   "data": "2027-07-17",
+   "dists": [
+    1.0,
+    5.0,
+    10.0
+   ],
+   "estado": "aberta",
+   "url": "https://secure.runnb.ca/event/scollop-festival-x-ignite-volleyball-club-5k-10k-fundraiser-race/1004939/",
    "fonte": "runnb",
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   },
