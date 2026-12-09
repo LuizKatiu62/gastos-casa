@@ -2,41 +2,9 @@
  "ate": "2026-12-14",
  "de": "2026-12-08",
  "fcMax": 163,
- "gerado": "2026-12-09T00:46:59.387Z",
+ "gerado": "2026-12-09T01:48:17.086Z",
  "limiar": "4:53",
  "sessoes": [
-  {
-   "data": "2026-12-08",
-   "foco": "facil",
-   "km": 7,
-   "min": 45,
-   "nome": "08/12 · Rodagem leve 45' · 7.0 km total",
-   "nota": "Total porta a porta 7.0 km. Alongamentos e educativos ANTES do start, relogio parado.",
-   "passos": [
-    {
-     "fim": "time",
-     "lento": 2.3923,
-     "rapido": 2.5773,
-     "texto": "8 min subindo devagar, 6:28–6:58/km. Se chegar ofegante ao fim, foi rapido demais.",
-     "tipo": "warmup",
-     "valor": 480
-    },
-    {
-     "fim": "distance",
-     "lento": 2.7174,
-     "rapido": 2.9586,
-     "texto": "5.1 km em 5:38–6:08/km. Voce deve conseguir falar frases inteiras.",
-     "tipo": "interval",
-     "valor": 5100
-    },
-    {
-     "fim": "time",
-     "texto": "5 min de trote muito leve ate a respiracao normalizar.",
-     "tipo": "cooldown",
-     "valor": 300
-    }
-   ]
-  },
   {
    "data": "2026-12-09",
    "foco": "facil",
