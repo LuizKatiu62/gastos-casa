@@ -10838,6 +10838,67 @@ PARTE('a academia segue a prova e o treinador', function(){
     if(!r.ok) throw new Error('HTTP ' + r.status);
   }
 
+  /* ══ ATIVOU, JA VAI PARA O GARMIN (fix 08z, 08/12/2026) ══
+     Pedido do Luiz: "fazer o app disparar o envio da academia ao
+     ativar". O robo hevy-garmin (sync-hevy-garmin.py) le as ativacoes
+     no Firebase e poe o treino de forca no calendario do Garmin, mas
+     so rodava a cada 15 min. Agora, assim que a ativacao (ou a
+     desativacao) chega na nuvem, o app chama o robo na hora, no modo
+     "enviar". O cron de 15 min continua como rede de seguranca.
+
+       · so depois do PATCH no Firebase dar certo: o robo le de la
+       · so para hoje em diante: dia passado o robo nem considera
+       · trocar de tipo em seguida (pernas -> superior) junta tudo num
+         disparo so, 3 s depois do ultimo toque
+       · sem token do GitHub neste aparelho, nao insiste: o cron leva
+       · mesmo token e mesmo caminho do Sync Garmin e do "Ja registrei" */
+  var WF_GARMIN = 'hevy-garmin.yml';
+  var timerGarmin = null, avisouSemToken = false;
+
+  function tokenGarmin(){
+    try{
+      if(typeof GH_TOKEN === 'string' && GH_TOKEN) return GH_TOKEN;
+      if(typeof cofre === 'object' && cofre && cofre.ler) return cofre.ler('gh_token') || '';
+    }catch(e){}
+    return '';
+  }
+  function repoGarmin(){
+    try{ if(typeof GH_REPO === 'string' && GH_REPO) return GH_REPO }catch(e){}
+    return 'LuizKatiu62/gastos-casa';
+  }
+  function avisoGarmin(t, tipo){
+    try{ if(typeof avisar === 'function') avisar(t, tipo || 'ok') }catch(e){}
+  }
+
+  function enviarAoGarmin(k, saiu){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k)) || k < hoje()) return;
+    clearTimeout(timerGarmin);
+    timerGarmin = setTimeout(function(){
+      var t = tokenGarmin();
+      if(!t){
+        if(!avisouSemToken){
+          avisouSemToken = true;
+          avisoGarmin('Academia salva. Este aparelho não tem o token do GitHub, então ela chega ao Garmin em até 15 min.', 'ok');
+        }
+        return;
+      }
+      fetch('https://api.github.com/repos/' + repoGarmin() + '/actions/workflows/' + WF_GARMIN + '/dispatches', {
+        method: 'POST',
+        headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json'},
+        body: JSON.stringify({ref: 'main', inputs: {modo: 'enviar'}})
+      }).then(function(r){
+        if(r.status === 204) avisoGarmin(saiu
+          ? 'Academia desativada. O treino sai do Garmin em 1 a 2 minutos.'
+          : 'Academia enviada ao Garmin. Em 1 a 2 minutos está no relógio.', 'ok');
+        else if(r.status === 401) avisoGarmin('Academia salva, mas o GitHub recusou o token (401). Gere outro pelo <b>Sync Garmin</b>; até lá ela chega em até 15 min.', 'err');
+        else if(r.status === 403) avisoGarmin('Academia salva, mas o token precisa da permissão <b>workflow</b> (403). Ela chega ao Garmin em até 15 min.', 'err');
+        else avisoGarmin('Academia salva. O GitHub respondeu ' + r.status + ' ao chamar o robô; ela chega ao Garmin em até 15 min.', 'err');
+      }).catch(function(){
+        avisoGarmin('Academia salva. Sem rede para chamar o robô agora; ela chega ao Garmin em até 15 min.', 'err');
+      });
+    }, 3000);
+  }
+
   /* grava aqui na hora; a nuvem vai atras. Se a nuvem falhar, fica
      marcado como pendente e tenta de novo na proxima abertura. */
   function ativar(k, tipo){
@@ -10846,7 +10907,7 @@ PARTE('a academia segue a prova e o treinador', function(){
     gravarAtivLocal();
     depoisDeMudar();
     return gravarNuvem(k, {tipo: tipo, em: ATIV[k].em})
-      .then(function(){ if(ATIV[k]) delete ATIV[k].pendente; gravarAtivLocal(); return true })
+      .then(function(){ if(ATIV[k]) delete ATIV[k].pendente; gravarAtivLocal(); enviarAoGarmin(k); return true })
       .catch(function(e){
         if(ATIV[k]) ATIV[k].pendente = 1; gravarAtivLocal();
         try{ if(typeof avisar === 'function') avisar('Academia ativada neste aparelho; a nuvem não respondeu (' + ((e && e.message) || 'rede') + ').', 'err') }catch(x){}
@@ -10871,6 +10932,7 @@ PARTE('a academia segue a prova e o treinador', function(){
     return gravarNuvem(k, null).then(function(){
       try{ var P2 = JSON.parse(localStorage.getItem(CHAVE_ATIV + '_apagar') || '{}') || {}; delete P2[k];
            localStorage.setItem(CHAVE_ATIV + '_apagar', JSON.stringify(P2)) }catch(e){}
+      enviarAoGarmin(k, true);
       return true;
     }).catch(function(){ return true });
   }
@@ -10891,7 +10953,7 @@ PARTE('a academia segue a prova e o treinador', function(){
       Object.keys(ATIV).forEach(function(k){
         if(ATIV[k] && ATIV[k].pendente && !novo[k]){
           novo[k] = ATIV[k];
-          gravarNuvem(k, {tipo: ATIV[k].tipo, em: ATIV[k].em}).then(function(){ if(ATIV[k]) delete ATIV[k].pendente; gravarAtivLocal() }).catch(function(){});
+          gravarNuvem(k, {tipo: ATIV[k].tipo, em: ATIV[k].em}).then(function(){ if(ATIV[k]) delete ATIV[k].pendente; gravarAtivLocal(); enviarAoGarmin(k) }).catch(function(){});
         }
       });
       Object.keys(apagar).forEach(function(k){ gravarNuvem(k, null).catch(function(){}) });
