@@ -1,15 +1,5 @@
 {
  "_leiame": "Treinos de forca que o sync-hevy-garmin.py pos no Garmin, por data. So o que esta aqui (e tem a marca [forca:data] na descricao) pode ser alterado ou removido pelo robo. Treino do coach nunca.",
- "atualizadoEm": "2026-12-10T02:23:25Z",
- "dias": {
-  "2026-12-09": {
-   "enviadoEm": "2026-12-10T02:23:25Z",
-   "generico": false,
-   "impressao": "5d7b6938965cd1eb",
-   "noRelogio": true,
-   "nome": "Força 09/12 · Pernas e Core (base) · YMCA",
-   "sched": 1867764940,
-   "workoutId": 1788708985
-  }
- }
+ "atualizadoEm": "2026-12-10T02:26:10Z",
+ "dias": {}
 }
