@@ -609,42 +609,6 @@
   }
  },
  "cargas": {
-  "Hip Thrust (Smith Machine)": {
-   "nome": "Hip Thrust (Smith Machine)",
-   "primeiro": 31.75150366049478,
-   "primeiroEm": "2026-09-16",
-   "atual": 31.75150366049478,
-   "atualEm": "2026-09-16",
-   "series": "3×10",
-   "ganho": 0.0
-  },
-  "Hip Abduction (Machine)": {
-   "nome": "Hip Abduction (Machine)",
-   "primeiro": 52.16318458509857,
-   "primeiroEm": "2026-09-16",
-   "atual": 52.16318458509857,
-   "atualEm": "2026-09-16",
-   "series": "2×15",
-   "ganho": 0.0
-  },
-  "Hip Adduction (Machine)": {
-   "nome": "Hip Adduction (Machine)",
-   "primeiro": 86.18265279277155,
-   "primeiroEm": "2026-09-16",
-   "atual": 86.18265279277155,
-   "atualEm": "2026-09-16",
-   "series": "2×15",
-   "ganho": 0.0
-  },
-  "Seated Calf Raise": {
-   "nome": "Seated Calf Raise",
-   "primeiro": 22.67964547178199,
-   "primeiroEm": "2026-09-16",
-   "atual": 27.215574566138386,
-   "atualEm": "2026-10-19",
-   "series": "3×15",
-   "ganho": 4.5
-  },
   "Bicep Curl (Dumbbell)": {
    "nome": "Bicep Curl (Dumbbell)",
    "primeiro": 6.8038936415345965,
@@ -707,14 +671,18 @@
    "atualEm": "2026-10-19",
    "series": "3×12",
    "ganho": 0.0
+  },
+  "Seated Calf Raise": {
+   "nome": "Seated Calf Raise",
+   "primeiro": 27.215574566138386,
+   "primeiroEm": "2026-10-19",
+   "atual": 27.215574566138386,
+   "atualEm": "2026-10-19",
+   "series": "3×15",
+   "ganho": 0.0
   }
  },
  "historico": {
-  "2026-W38": {
-   "semana": "2026-W38",
-   "kg": 5693,
-   "sessoes": 1
-  },
   "2026-W40": {
    "semana": "2026-W40",
    "kg": 0,
@@ -952,9 +920,9 @@
   }
  ],
  "meta": {
-  "ultimaSync": "2026-12-09T12:52:59",
+  "ultimaSync": "2026-12-10T04:16:12",
   "totalRotinas": 20,
-  "totalTreinos": 4,
+  "totalTreinos": 3,
   "semanas": 12,
   "semanasSessoes": 26
  }
