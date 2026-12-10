@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '08z2';
+const FIX_VERSAO = '09a';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
@@ -11041,6 +11041,7 @@ PARTE('a academia segue a prova e o treinador', function(){
     recomendar: recomendar,
     ativar: ativar,
     desativar: desativar,
+    reenviar: function(k){ enviarAoGarmin(k) },
     ativadas: function(){ return JSON.parse(JSON.stringify(ATIV)) },
     tipoFeito: tipoFeito,
     recarregar: buscarNuvem,
@@ -13514,6 +13515,26 @@ PARTE('painel da academia', function(){
                }) };
     }catch(e){ return null }
   };
+
+  /* A lista de um TIPO num dia, antes de ativar (fix 09a, 09/12/2026):
+     o cartao novo da academia no Coach mostra os exercicios ja na
+     escolha do tipo, com as mesmas trocas que iriam para o relogio. */
+  window.bqAcademiaPrevia = function(iso, chave){
+    try{
+      if(!HEVY || !chave) return null;
+      var local = localDe(iso);
+      var r = rotinaNoLocal(chave, iso);
+      if(!r) return null;
+      r = comTrocas(r, iso, local);
+      return { nome: r.titulo || 'Academia', local: local,
+               aquecimento: r.aquecimento || '',
+               itens: (r.exercicios || []).map(function(e){
+                 return { nome: e.nome, series: e.series || '', peso: +e.peso || 0,
+                          nota: e.nota || '' };
+               }) };
+    }catch(e){ return null }
+  };
+  window.bqAcademiaPronta = function(){ return !!HEVY };
 
   /* Console: bqLocal.relatorio() lista cada exercicio das rotinas
      da academia e no que ele vira em casa. Serve para conferir as
@@ -21480,6 +21501,7 @@ PARTE('coach organizado', function(){
 
   var ordenando = false;
   function ordenar(){
+    if(window.BQ_COACH_APP) return;      /* fix 09a: o "coach como app" arruma a aba */
     if(ordenando) return;
     ordenando = true;
     try{
@@ -21874,4 +21896,534 @@ PARTE('proxima prova antes do objetivo', function(){
     return r;
   };
   try{ window.renderHero() }catch(e){}
+});
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   COACH COM CARA DE APP (fix 09a, 09/12/2026)
+
+   Pedido do Luiz: "a pagina do coach esta horrivel e nao esta nada
+   facil de utilizar. A parte da academia nao esta visivel e
+   acessivel. Quero uma repaginacao completa, com cara de app."
+   Escolhas dele: abas internas; academia com botao grande, lista de
+   exercicios a mostra, status do Garmin e troca YMCA/Casa no cartao;
+   visual escuro atual, refinado.
+
+   O que muda:
+     · prova no topo, compacta (nome, dias, fase) + "Trocar prova"
+     · abas fixas logo abaixo: Hoje · Semana · Calendario · Progresso
+     · HOJE      — treino do coach do dia + cartao novo da ACADEMIA:
+                   dia (hoje a 7 dias), tipo sugerido, YMCA/Casa,
+                   botao "Vou a academia", lista de exercicios e onde
+                   o treino esta no Garmin (indo / no relogio)
+                 — "Mais da academia" (fase, aderencia, cargas) fechado
+     · SEMANA    — planilha (sem cortar na lateral) + resumo
+     · CALENDARIO— grade do mes; tocar num dia abre o treino ali embaixo
+     · PROGRESSO — progresso do ciclo e feito x planejado
+
+   Nada e apagado: os cartoes de sempre so mudam de lugar. Cartao que
+   outra parte criar e esta nao conhecer vai para Progresso.
+   Para voltar ao Coach antigo: abrir o app com ?coachantigo.
+   ═══════════════════════════════════════════════════════════════════ */
+PARTE('coach com cara de app', function(){
+  if(/[?&]coachantigo\b/.test(location.search)) return;
+  var v = document.getElementById('v-coach');
+  if(!v) throw new Error('sem #v-coach');
+  window.BQ_COACH_APP = true;
+
+  var KG_LB = 2.20462262185;
+  var ROT = {pernas: 'Pernas', quadril: 'Quadril e core', superior: 'Parte superior'};
+  var DIA3 = ['', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  var ABAS = [['hoje', 'Hoje'], ['semana', 'Semana'], ['mes', 'Calendário'], ['prog', 'Progresso']];
+  var CH_ABA = 'cx_aba';
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function z(n){ return ('0' + n).slice(-2) }
+  function isoDe(d){ return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) }
+  function hoje(){ return isoDe(new Date()) }
+  function soma(k, n){ var d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDe(d) }
+  function dow(k){ var n = new Date(k + 'T12:00:00').getDay(); return n === 0 ? 7 : n }
+  function curta(k){ return k.slice(8, 10) + '/' + k.slice(5, 7) }
+  function quando(k){
+    var h = hoje();
+    if(k === h) return 'hoje';
+    if(k === soma(h, 1)) return 'amanhã';
+    return DIA3[dow(k)].toLowerCase() + ' ' + curta(k);
+  }
+  function lb(kg){
+    if(!(+kg > 0)) return '';
+    var v = Math.round(kg * KG_LB * 2) / 2;
+    return String(v).replace('.', ',') + ' lb';
+  }
+  function plano(){ return window.bqPlanoForca || null }
+  function local(k){ try{ return window.bqLocal ? window.bqLocal.de(k) : 'ymca' }catch(e){ return 'ymca' } }
+
+  /* ── CSS ── */
+  var st = document.createElement('style');
+  st.id = 'cxCss';
+  st.textContent = [
+    /* prova compacta */
+    '#v-coach > .hero{padding:16px 0 12px}',
+    '#v-coach > .hero h1{font-size:21px;line-height:1.15;margin-top:6px;padding-right:112px}',
+    '#v-coach > .hero .cd{margin-top:8px}',
+    '#v-coach > .hero .cd .n{font-size:40px}',
+    '#v-coach > .hero .chips{margin-top:8px}',
+    '#v-coach > .hero .csTrocar{top:14px}',
+    '#v-coach .csSec{display:none !important}',
+    /* abas */
+    '.cxSegW{position:sticky;top:var(--cxTop,64px);z-index:25;margin:0 -16px 14px;padding:8px 16px;background:rgba(10,13,18,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}',
+    '.cxSeg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}',
+    '.cxSeg button{font:inherit;font-size:13px;font-weight:700;padding:9px 2px;border:0;border-radius:10px;background:transparent;color:var(--tx2);cursor:pointer;transition:background .15s,color .15s}',
+    '.cxSeg button.on{background:var(--s3);color:var(--tx);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}',
+    '.cxPane{display:none}',
+    '.cxPane.on{display:block;animation:cxIn .18s ease-out}',
+    '@keyframes cxIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}',
+    '.cxTit{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin:4px 4px 8px}',
+    '.cxVazio{padding:28px 16px;text-align:center;color:var(--tx3);font-size:13px}',
+    /* treino do coach no Hoje */
+    '#v-coach #sessBar{border-radius:var(--r-lg,18px);min-height:64px}',
+    /* planilha sem cortar */
+    '#v-coach #bqPl table{width:100% !important;table-layout:fixed}',
+    '#v-coach #bqPl th.d{width:62px}',
+    '#v-coach #bqPl th:nth-child(3){width:48px}',
+    '#v-coach #bqPl th.ok{width:30px}',
+    '#v-coach #bqPl td.t .tt{overflow-wrap:anywhere}',
+    /* academia antiga: a ativacao agora e o cartao novo */
+    '#v-coach #bqAcad .bqAtv{display:none !important}',
+    /* cartao novo da academia */
+    '#cxAcad{padding:16px 16px 14px;border:1px solid rgba(247,146,86,.22);background:linear-gradient(180deg,rgba(247,146,86,.08),rgba(247,146,86,0) 120px),var(--s1)}',
+    '#cxAcad .cxH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}',
+    '#cxAcad .cxH b{font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}',
+    '#cxAcad .cxH b i{width:10px;height:10px;border-radius:3px;background:var(--gym);display:inline-block}',
+    '#cxAcad .cxFase{font-size:11.5px;font-weight:700;color:var(--tx2);background:var(--s2);padding:5px 10px;border-radius:999px}',
+    '#cxAcad .cxDias{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}',
+    '#cxAcad .cxDias::-webkit-scrollbar{display:none}',
+    '#cxAcad .cxDia{flex:0 0 auto;min-width:54px;font:inherit;border:1px solid var(--line);background:var(--s2);color:var(--tx2);border-radius:12px;padding:7px 9px;cursor:pointer;text-align:center;line-height:1.15}',
+    '#cxAcad .cxDia small{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8}',
+    '#cxAcad .cxDia span{font-size:14px;font-weight:800}',
+    '#cxAcad .cxDia.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}',
+    '#cxAcad .cxDia.at{border-color:var(--gym)}',
+    '#cxAcad .cxDia.at::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--gym);margin:3px auto 0}',
+    '#cxAcad .cxDia.on.at::after{background:var(--bg)}',
+    '#cxAcad .cxTipos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}',
+    '#cxAcad .cxTipo{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--s2);color:var(--tx);border-radius:12px;padding:10px 4px 8px;cursor:pointer;line-height:1.2}',
+    '#cxAcad .cxTipo em{display:block;font-style:normal;font-size:10px;font-weight:700;margin-top:3px;color:var(--tx3)}',
+    '#cxAcad .cxTipo.sug em{color:var(--gym)}',
+    '#cxAcad .cxTipo.blq{opacity:.55}',
+    '#cxAcad .cxTipo.blq em{color:#E0714F}',
+    '#cxAcad .cxTipo.on{background:var(--gym);border-color:var(--gym);color:#1a1006;opacity:1}',
+    '#cxAcad .cxTipo.on em{color:rgba(26,16,6,.75)}',
+    '#cxAcad .cxMot{font-size:12px;color:var(--tx2);line-height:1.45;margin:2px 2px 12px}',
+    '#cxAcad .cxAviso{font-size:12px;color:#E0714F;margin:-4px 2px 12px}',
+    '#cxAcad .cxLoc{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--s2);border-radius:11px;margin-bottom:12px}',
+    '#cxAcad .cxLoc button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:9px;padding:8px;background:transparent;color:var(--tx2);cursor:pointer}',
+    '#cxAcad .cxLoc button.on{background:var(--s3);color:var(--tx)}',
+    '#cxAcad .cxGo{width:100%;font:inherit;font-size:16px;font-weight:800;border:0;border-radius:14px;padding:15px 12px;background:var(--gym);color:#1a1006;cursor:pointer;box-shadow:0 6px 18px rgba(247,146,86,.25)}',
+    '#cxAcad .cxGo:disabled{opacity:.6}',
+    '#cxAcad .cxOk{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:rgba(63,217,138,.1);border:1px solid rgba(63,217,138,.25);margin-bottom:10px}',
+    '#cxAcad .cxOk .ic{width:34px;height:34px;flex:none;border-radius:50%;background:var(--ok);color:#06210f;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}',
+    '#cxAcad .cxOk b{display:block;font-size:14.5px}',
+    '#cxAcad .cxOk span{font-size:12px;color:var(--tx2)}',
+    '#cxAcad .cxGar{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;padding:9px 11px;border-radius:11px;background:var(--s2);margin-bottom:10px}',
+    '#cxAcad .cxGar i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--tx3)}',
+    '#cxAcad .cxGar.ind i{background:#F5C544;animation:cxPisca 1.2s infinite}',
+    '#cxAcad .cxGar.rel i{background:var(--ok)}',
+    '#cxAcad .cxGar.cal i{background:var(--bike)}',
+    '#cxAcad .cxGar small{font-weight:500;color:var(--tx2);margin-left:auto;text-align:right}',
+    '@keyframes cxPisca{50%{opacity:.3}}',
+    '#cxAcad .cxAcoes{display:flex;gap:6px;margin-bottom:4px}',
+    '#cxAcad .cxAcoes button{flex:1;font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--s2);color:var(--tx2);border-radius:11px;padding:9px;cursor:pointer}',
+    '#cxAcad .cxAcoes button.pri{background:var(--gym);color:#1a1006;border-color:var(--gym)}',
+    '#cxAcad .cxEx{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}',
+    '#cxAcad .cxExT{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}',
+    '#cxAcad .cxExT b{font-size:13px}',
+    '#cxAcad .cxExT span{font-size:11px;color:var(--tx3)}',
+    '#cxAcad .cxAq{font-size:11.5px;color:var(--tx2);margin:0 0 6px;line-height:1.4}',
+    '#cxAcad ol{list-style:none;margin:0;padding:0;counter-reset:cx}',
+    '#cxAcad li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.12);counter-increment:cx}',
+    '#cxAcad li:last-child{border-bottom:0}',
+    '#cxAcad li::before{content:counter(cx);font-size:11px;font-weight:800;color:var(--tx3);text-align:center}',
+    '#cxAcad li .n{font-size:13.5px;font-weight:600;line-height:1.25}',
+    '#cxAcad li .n small{display:block;font-size:11px;font-weight:500;color:var(--tx3);margin-top:2px}',
+    '#cxAcad li .s{text-align:right;font-size:12.5px;font-weight:800;font-family:"JetBrains Mono",monospace;white-space:nowrap}',
+    '#cxAcad li .s small{display:block;font-size:11px;font-weight:600;color:var(--gym)}',
+    '#cxAcad .cxFeito{font-size:13px;font-weight:700;color:var(--ok);margin:4px 0 2px}',
+    /* "mais da academia" */
+    '#v-coach #bqAcad{margin-top:-4px}',
+    '#v-coach #bqAcad > .bqa-t:first-child{font-size:12px;letter-spacing:.06em}'
+  ].join('\n');
+  document.head.appendChild(st);
+
+  /* altura da barra do topo, para as abas grudarem logo abaixo */
+  function medirTopo(){
+    var h = document.querySelector('header.appbar');
+    var t = h ? Math.round(h.getBoundingClientRect().height) : 64;
+    document.documentElement.style.setProperty('--cxTop', t + 'px');
+  }
+  medirTopo();
+  window.addEventListener('resize', medirTopo);
+  setTimeout(medirTopo, 1500);
+
+  /* ── estrutura: abas + paineis ── */
+  var segW = document.createElement('div');
+  segW.className = 'cxSegW';
+  segW.innerHTML = '<div class="cxSeg" role="tablist">' + ABAS.map(function(a){
+    return '<button type="button" role="tab" data-cxaba="' + a[0] + '">' + a[1] + '</button>';
+  }).join('') + '</div>';
+  var PANE = {};
+  ABAS.forEach(function(a){
+    var p = document.createElement('div');
+    p.className = 'cxPane'; p.id = 'cxP-' + a[0];
+    PANE[a[0]] = p;
+  });
+  var acad = document.createElement('section');
+  acad.className = 'card'; acad.id = 'cxAcad';
+  var vazioProg = document.createElement('div');
+  vazioProg.className = 'cxVazio'; vazioProg.id = 'cxVazioProg';
+  vazioProg.textContent = 'O progresso do ciclo aparece aqui quando o plano começar.';
+  var titHoje = document.createElement('div'); titHoje.className = 'cxTit'; titHoje.id = 'cxTitTreino'; titHoje.textContent = 'Treino do coach';
+  var titAcad = document.createElement('div'); titAcad.className = 'cxTit'; titAcad.id = 'cxTitAcad'; titAcad.textContent = 'Academia';
+
+  var aba = 'hoje';
+  try{ var g = localStorage.getItem(CH_ABA); if(PANE[g]) aba = g }catch(e){}
+  if(aba === 'prog' || aba === 'mes') aba = aba;   /* lembra a ultima */
+
+  /* o dia aberto fora de "hoje" (tocado na planilha ou no calendario) */
+  var diaFora = '';
+  function diaAberto(){ return !!(window.bqDia && window.bqDia.estado() === 'aberto') }
+  function selHoje(){ try{ return typeof ST === 'object' && ST.sel === iso(HOJE) }catch(e){ return true } }
+
+  function porId(id){ return document.getElementById(id) }
+  function secaoDe(id){ var e = porId(id); return e ? (e.closest('section') || e) : null }
+
+  /* onde cada cartao mora, em ordem */
+  function plantas(){
+    var sessBar = porId('sessBar'), sess = porId('sess');
+    var dia = [sessBar, sess];
+    var p = {
+      hoje: [titHoje].concat(diaFora ? [] : dia).concat([titAcad, acad, porId('bqAcad')]),
+      semana: [porId('bqPl')].concat(diaFora === 'semana' ? dia : []).concat([secaoDe('wkRow')]),
+      mes: [secaoDe('grid')].concat(diaFora === 'mes' ? dia : []),
+      prog: [porId('bqCic'), porId('bqAn')]
+    };
+    Object.keys(p).forEach(function(k){ p[k] = p[k].filter(Boolean) });
+    return p;
+  }
+
+  var arrumando = false;
+  function arrumar(){
+    if(arrumando) return;
+    arrumando = true;
+    try{
+      var hero = v.querySelector(':scope > .hero');
+      var obj = porId('objBox');
+      var p = plantas();
+      var conhecidos = [];
+      Object.keys(p).forEach(function(k){ conhecidos = conhecidos.concat(p[k]) });
+      /* o que ninguem reclamou (de v ou de um painel) vai para Progresso */
+      var soltos = [];
+      Array.prototype.slice.call(v.children).forEach(function(c){
+        if(c === hero || c === obj || c === segW || c.classList.contains('cxPane') || c.classList.contains('foot')) return;
+        if(conhecidos.indexOf(c) < 0) soltos.push(c);
+      });
+      ABAS.forEach(function(a){
+        Array.prototype.slice.call(PANE[a[0]].children).forEach(function(c){
+          if(c === vazioProg) return;
+          if(conhecidos.indexOf(c) < 0 && soltos.indexOf(c) < 0 && a[0] !== 'prog') soltos.push(c);
+        });
+      });
+      var extrasProg = Array.prototype.slice.call(PANE.prog.children).filter(function(c){
+        return c !== vazioProg && conhecidos.indexOf(c) < 0 && soltos.indexOf(c) < 0;
+      });
+      p.prog = p.prog.concat(extrasProg, soltos.filter(function(c){ return !c.classList.contains('csSec') }));
+      /* rotulos antigos (Hoje / Esta semana / Calendario) ficam escondidos no fim */
+      soltos.filter(function(c){ return c.classList.contains('csSec') }).forEach(function(c){ p.prog.push(c) });
+      p.prog.push(vazioProg);
+
+      /* topo da aba: prova, objetivo, abas, paineis */
+      var topo = [hero, obj, segW].filter(Boolean).concat(ABAS.map(function(a){ return PANE[a[0]] }));
+      var foot = v.querySelector(':scope > .foot');
+      if(foot) topo.push(foot);
+      var agora = Array.prototype.slice.call(v.children);
+      var igualTopo = topo.length === agora.length && topo.every(function(e, i){ return agora[i] === e });
+      if(!igualTopo) topo.forEach(function(e){ v.appendChild(e) });
+
+      ABAS.forEach(function(a){
+        var pane = PANE[a[0]], quero = p[a[0]];
+        var tem = Array.prototype.slice.call(pane.children);
+        var igual = quero.length === tem.length && quero.every(function(e, i){ return tem[i] === e });
+        if(!igual) quero.forEach(function(e){ pane.appendChild(e) });
+      });
+
+      /* Progresso vazio? */
+      var algum = Array.prototype.some.call(PANE.prog.children, function(c){
+        return c !== vazioProg && !c.classList.contains('csSec') && c.style.display !== 'none' && c.offsetHeight !== 0;
+      });
+      vazioProg.style.display = algum ? 'none' : '';
+      /* o treino do coach so tem titulo quando esta em Hoje */
+      titHoje.style.display = diaFora ? 'none' : '';
+      rotularMais();
+    }finally{ arrumando = false }
+  }
+
+  function mostrar(qual, semRolar){
+    if(!PANE[qual]) qual = 'hoje';
+    aba = qual;
+    try{ localStorage.setItem(CH_ABA, qual) }catch(e){}
+    Array.prototype.forEach.call(segW.querySelectorAll('[data-cxaba]'), function(b){
+      var on = b.getAttribute('data-cxaba') === qual;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    ABAS.forEach(function(a){ PANE[a[0]].classList.toggle('on', a[0] === qual) });
+    /* voltar ao Hoje traz o dia de hoje de volta */
+    if(qual === 'hoje' && (diaFora || !selHoje())){
+      diaFora = '';
+      try{
+        ST.sel = iso(HOJE);
+        if(typeof renderDia === 'function') renderDia();
+        if(typeof renderCal === 'function') renderCal();
+        if(typeof renderSemana === 'function') renderSemana();
+      }catch(e){}
+    }
+    if(qual !== 'hoje' && diaFora && diaFora !== qual) diaFora = '';
+    arrumar();
+    if(qual === 'hoje') pintarAcad();
+    if(!semRolar){
+      var y = segW.getBoundingClientRect().top + window.scrollY - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cxTop')) || 64);
+      if(window.scrollY > y) try{ window.scrollTo({top: y, behavior: 'smooth'}) }catch(e){ window.scrollTo(0, y) }
+    }
+  }
+  segW.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-cxaba]');
+    if(b) mostrar(b.getAttribute('data-cxaba'));
+  });
+
+  /* tocar num dia da planilha ou do calendario abre o treino ali mesmo */
+  v.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var origem = t.closest('#grid [data-d]') ? 'mes' : (t.closest('#bqPl tr.linha') ? 'semana' : '');
+    if(origem){
+      setTimeout(function(){
+        diaFora = diaAberto() && !selHoje() ? origem : '';
+        arrumar();
+        var alvo = diaFora ? porId('sessBar') : null;
+        if(alvo){
+          var folga = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cxTop')) || 64) + 60;
+          try{ window.scrollTo({top: window.scrollY + alvo.getBoundingClientRect().top - folga, behavior: 'smooth'}) }catch(x){}
+        }
+      }, 80);
+    }else if(t.closest('#sessBar, .fechar-dia')){
+      setTimeout(function(){
+        if(diaFora && !diaAberto()){ diaFora = ''; arrumar() }
+      }, 80);
+    }
+  }, true);
+
+  /* "Mais da academia": o cartao antigo vira o detalhe, fechado */
+  function rotularMais(){
+    var a = porId('bqAcad');
+    if(!a) return;
+    var t = a.firstElementChild;
+    if(!t || !t.classList.contains('bqa-t') || t.dataset.cxOk) return;
+    t.textContent = 'Mais da academia · fase, aderência e cargas';
+    t.dataset.cxOk = '1'; t.dataset.csOk = '1';
+  }
+
+  /* ══ O CARTAO DA ACADEMIA ══ */
+  var DIA = '';            // dia escolhido nos chips
+  var ESCOLHA = {};        // tipo escolhido por dia, antes de ativar
+  var REG = null, REG_EM = 0, buscandoReg = false, tentReg = 0;
+
+  function buscarReg(forcar){
+    if(buscandoReg) return;
+    if(!forcar && REG && Date.now() - REG_EM < 25000) return;
+    buscandoReg = true;
+    fetch('./garmin-forca.json?t=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null })
+      .then(function(j){ if(j){ REG = j; REG_EM = Date.now(); pintarAcad() } })
+      .catch(function(){})
+      .then(function(){ buscandoReg = false });
+  }
+
+  function statusGarmin(k, a){
+    var r = REG && REG.dias ? REG.dias[k] : null;
+    var enviado = r && r.enviadoEm ? Date.parse(r.enviadoEm) : 0;
+    var ativado = a && a.em ? Date.parse(a.em) : 0;
+    if(r && r.workoutId && (!ativado || enviado >= ativado - 60000)){
+      if(r.noRelogio) return {cls: 'rel', tx: 'No relógio', dica: 'é só sincronizar'};
+      return {cls: 'cal', tx: 'No calendário do Garmin', dica: 'use Enviar ao dispositivo'};
+    }
+    return {cls: 'ind', tx: 'Indo para o Garmin…', dica: '1 a 3 min'};
+  }
+
+  function itensDe(k, chave, ativo){
+    var x = null;
+    try{
+      x = ativo && typeof window.bqAcademiaParaGarmin === 'function' ? window.bqAcademiaParaGarmin(k) : null;
+      if((!x || !x.itens || !x.itens.length) && typeof window.bqAcademiaPrevia === 'function') x = window.bqAcademiaPrevia(k, chave);
+    }catch(e){ x = null }
+    return x;
+  }
+
+  function htmlLista(x){
+    if(!x || !x.itens || !x.itens.length){
+      var pronto = typeof window.bqAcademiaPronta === 'function' && window.bqAcademiaPronta();
+      return '<div class="cxEx"><div class="cxAq">' + (pronto ? 'Sem lista de exercícios para este tipo nesta fase.' : 'Carregando os exercícios do Hevy…') + '</div></div>';
+    }
+    var lis = x.itens.map(function(it){
+      var c = lb(it.peso);
+      return '<li><div class="n">' + esc(it.nome) + (it.nota ? '<small>' + esc(it.nota) + '</small>' : '') + '</div>'
+        + '<div class="s">' + esc(it.series || '') + (c ? '<small>' + esc(c) + '</small>' : '') + '</div></li>';
+    }).join('');
+    return '<div class="cxEx"><div class="cxExT"><b>' + esc(x.nome) + '</b><span>' + x.itens.length + ' exercícios</span></div>'
+      + (x.aquecimento ? '<p class="cxAq">Aquecimento: ' + esc(x.aquecimento) + '</p>' : '')
+      + '<ol>' + lis + '</ol></div>';
+  }
+
+  var ultimoHtml = '';
+  function pintarAcad(){
+    var p = plano();
+    var h = hoje();
+    if(!DIA || DIA < h) DIA = h;
+    var k = DIA, html;
+    if(!p || typeof p.recomendar !== 'function'){
+      html = '<div class="cxH"><b><i></i>Academia</b></div><div class="cxAq">Carregando o plano da academia…</div>';
+    }else{
+      var ativ = p.ativadas() || {};
+      var rec = p.recomendar(k) || {opcoes: [], motivo: []};
+      var a = ativ[k];
+      var feito = !a && k <= h && typeof p.tipoFeito === 'function' ? p.tipoFeito(k) : '';
+      var escolhido = ESCOLHA[k] || (a && a.tipo) || rec.sugerido || (rec.opcoes[0] && rec.opcoes[0].tipo) || '';
+      var op = rec.opcoes.filter(function(o){ return o.tipo === escolhido })[0];
+      var loc = local(k);
+
+      var chips = '';
+      for(var i = 0; i < 7; i++){
+        var kk = soma(h, i);
+        var rot = i === 0 ? 'Hoje' : (i === 1 ? 'Amanhã' : DIA3[dow(kk)]);
+        chips += '<button type="button" class="cxDia' + (kk === k ? ' on' : '') + (ativ[kk] ? ' at' : '') + '" data-cxdia="' + kk + '">'
+          + '<small>' + rot + '</small><span>' + Number(kk.slice(8, 10)) + '</span></button>';
+      }
+
+      html = '<div class="cxH"><b><i></i>Academia</b>' + (rec.fase ? '<span class="cxFase">Fase ' + esc(rec.fase) + '</span>' : '') + '</div>'
+        + '<div class="cxDias">' + chips + '</div>';
+
+      var corpo = '';
+      if(a){
+        var sg = statusGarmin(k, a);
+        corpo += '<div class="cxOk"><span class="ic">✓</span><div><b>Vou à academia ' + esc(quando(k)) + '</b>'
+          + '<span>' + esc(ROT[a.tipo] || a.tipo) + ' · ' + (loc === 'casa' ? 'em casa' : 'YMCA') + '</span></div></div>'
+          + '<div class="cxGar ' + sg.cls + '"><i></i>' + esc(sg.tx) + '<small>' + esc(sg.dica) + '</small></div>';
+        if(rec.opcoes.length){
+          corpo += '<div class="cxTipos">' + rec.opcoes.map(function(o){
+            return '<button type="button" class="cxTipo' + (o.tipo === escolhido ? ' on' : '') + (o.tipo === rec.sugerido ? ' sug' : '') + (o.bloqueado ? ' blq' : '') + '" data-cxtipo="' + o.tipo + '">'
+              + esc(ROT[o.tipo]) + '<em>' + (o.tipo === a.tipo ? 'ativada' : (o.tipo === rec.sugerido ? '★ sugerida' : (o.aviso ? esc(o.aviso) : '&nbsp;'))) + '</em></button>';
+          }).join('') + '</div>';
+        }
+        corpo += '<div class="cxLoc"><button type="button" data-cxloc="ymca" class="' + (loc !== 'casa' ? 'on' : '') + '">YMCA</button>'
+          + '<button type="button" data-cxloc="casa" class="' + (loc === 'casa' ? 'on' : '') + '">Casa</button></div>'
+          + '<div class="cxAcoes">'
+          + (escolhido && escolhido !== a.tipo ? '<button type="button" class="pri" data-cxtrocar="' + escolhido + '">Trocar para ' + esc((ROT[escolhido] || '').toLowerCase()) + '</button>' : '')
+          + '<button type="button" data-cxoff="1">Desativar</button></div>';
+        corpo += htmlLista(itensDe(k, op && op.chave, true));
+      }else if(feito){
+        corpo += '<div class="cxOk"><span class="ic">✓</span><div><b>Treino ' + esc(quando(k)) + ' registrado</b>'
+          + '<span>' + esc(ROT[feito] || 'academia') + '</span></div></div>';
+      }else if(!rec.opcoes.length){
+        corpo += '<div class="cxAq">Nada de academia ' + esc(quando(k)) + ' nesta fase.</div>';
+      }else{
+        corpo += '<div class="cxTipos">' + rec.opcoes.map(function(o){
+          return '<button type="button" class="cxTipo' + (o.tipo === escolhido ? ' on' : '') + (o.tipo === rec.sugerido ? ' sug' : '') + (o.bloqueado ? ' blq' : '') + '" data-cxtipo="' + o.tipo + '">'
+            + esc(ROT[o.tipo]) + '<em>' + (o.tipo === rec.sugerido ? '★ sugerida' : (o.aviso ? esc(o.aviso) : '&nbsp;')) + '</em></button>';
+        }).join('') + '</div>';
+        if(rec.motivo && rec.motivo.length && escolhido === rec.sugerido) corpo += '<div class="cxMot">' + rec.motivo.map(esc).join(' · ') + '</div>';
+        if(op && op.bloqueado) corpo += '<div class="cxAviso">⚠ ' + esc(ROT[escolhido]) + ' ' + esc(quando(k)) + ' vai contra o plano (' + esc(op.aviso || 'fora da fase') + '). Se for mesmo, faça a versão leve.</div>';
+        if(rec.cansado && rec.sinais && rec.sinais.length) corpo += '<div class="cxMot">Sinais de cansaço: ' + rec.sinais.map(esc).join(', ') + '.</div>';
+        corpo += '<div class="cxLoc"><button type="button" data-cxloc="ymca" class="' + (loc !== 'casa' ? 'on' : '') + '">YMCA</button>'
+          + '<button type="button" data-cxloc="casa" class="' + (loc === 'casa' ? 'on' : '') + '">Casa</button></div>'
+          + '<button type="button" class="cxGo" data-cxgo="' + escolhido + '">💪 Vou à academia ' + esc(quando(k)) + '</button>';
+        corpo += htmlLista(itensDe(k, op && op.chave, false));
+      }
+      html += corpo;
+      /* status do Garmin: rele o registro do robo enquanto algo estiver indo */
+      var indo = Object.keys(ativ).some(function(x){ return x >= h && statusGarmin(x, ativ[x]).cls === 'ind' });
+      if(!REG) buscarReg(true);
+      else if(indo && tentReg < 24){ setTimeout(function(){ tentReg++; buscarReg(true) }, 30000) }
+    }
+    if(html !== ultimoHtml){ acad.innerHTML = html; ultimoHtml = html }
+  }
+
+  acad.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('button');
+    if(!b || b.disabled) return;
+    var p = plano();
+    if(b.hasAttribute('data-cxdia')){ DIA = b.getAttribute('data-cxdia'); pintarAcad(); return }
+    if(b.hasAttribute('data-cxtipo')){ ESCOLHA[DIA] = b.getAttribute('data-cxtipo'); pintarAcad(); return }
+    if(b.hasAttribute('data-cxloc')){
+      var k0 = DIA;
+      try{ window.bqLocal.mudar(k0, b.getAttribute('data-cxloc')) }catch(x){}
+      var at = p && (p.ativadas() || {})[k0];
+      if(at){
+        /* ja ativada: a lista nova vai para o Garmin */
+        try{ if(window.bqForcaGarmin) window.bqForcaGarmin.publicar(true) }catch(x){}
+        try{ p.reenviar(k0) }catch(x){}
+        tentReg = 0;
+      }
+      pintarAcad(); return;
+    }
+    if(!p) return;
+    if(b.hasAttribute('data-cxgo') || b.hasAttribute('data-cxtrocar')){
+      var k = DIA, t = b.getAttribute('data-cxgo') || b.getAttribute('data-cxtrocar');
+      if(!t) return;
+      b.disabled = true; b.textContent = 'Ativando…';
+      tentReg = 0;
+      p.ativar(k, t).then(function(){ delete ESCOLHA[k]; ultimoHtml = ''; pintarAcad(); buscarReg(true) });
+      return;
+    }
+    if(b.hasAttribute('data-cxoff')){
+      var k2 = DIA;
+      if(typeof confirm === 'function' && !confirm('Desativar a academia de ' + quando(k2) + '? O treino sai do Garmin.')) return;
+      p.desativar(k2).then(function(){ delete ESCOLHA[k2]; ultimoHtml = ''; pintarAcad() });
+    }
+  });
+
+  /* repinta junto com o app */
+  ['renderCoach', 'renderDia', 'renderSemana'].forEach(function(nome){
+    var orig = window[nome];
+    if(typeof orig !== 'function') return;
+    window[nome] = function(){
+      var r = orig.apply(this, arguments);
+      try{ arrumar(); if(aba === 'hoje') pintarAcad() }catch(e){ console.warn('coach app:', e && e.message) }
+      return r;
+    };
+  });
+  /* o Hevy e o plano chegam depois: confere de vez em quando */
+  setInterval(function(){
+    if(typeof ST === 'object' && ST.aba === 'coach' && aba === 'hoje' && !document.hidden) pintarAcad();
+  }, 4000);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && aba === 'hoje'){ buscarReg(true); pintarAcad() }
+  });
+
+  /* cartao novo que outra parte criar depois: vai para o lugar certo */
+  var mo = new MutationObserver(function(){ if(!arrumando) setTimeout(arrumar, 0) });
+  mo.observe(v, {childList: true});
+  ABAS.forEach(function(a){ mo.observe(PANE[a[0]], {childList: true}) });
+  (function esperaAcad(n){
+    var a = porId('bqAcad');
+    if(a && !a.dataset.cxObs){
+      a.dataset.cxObs = '1';
+      new MutationObserver(function(){ setTimeout(rotularMais, 0) }).observe(a, {childList: true});
+    }
+    if(!a && n < 30) setTimeout(function(){ esperaAcad(n + 1) }, 1000);
+  })(0);
+
+  arrumar();
+  mostrar(aba, true);
+  pintarAcad();
+  window.bqCoachApp = { mostrar: mostrar, arrumar: arrumar, pintar: pintarAcad };
 });
