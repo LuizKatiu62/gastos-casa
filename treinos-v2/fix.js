@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '09a';
+const FIX_VERSAO = '09b';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
@@ -13521,18 +13521,31 @@ PARTE('painel da academia', function(){
      escolha do tipo, com as mesmas trocas que iriam para o relogio. */
   window.bqAcademiaPrevia = function(iso, chave){
     try{
-      if(!HEVY || !chave) return null;
+      if(!HEVY) return null;
       var local = localDe(iso);
-      var r = rotinaNoLocal(chave, iso);
+      var d = new Date(iso + 'T00:00:00'), n = d.getDay(); if(n === 0) n = 7;
+      /* sem chave: a rotina do dia ja ativado (a mesma do relogio) */
+      var r = chave ? rotinaNoLocal(chave, iso) : rotinaDoDia(n, iso);
       if(!r) return null;
       r = comTrocas(r, iso, local);
       return { nome: r.titulo || 'Academia', local: local,
                aquecimento: r.aquecimento || '',
                itens: (r.exercicios || []).map(function(e){
                  return { nome: e.nome, series: e.series || '', peso: +e.peso || 0,
-                          nota: e.nota || '' };
+                          nota: e.nota || '', trocadoDe: e.trocadoDe || '', antes: e.antes || '' };
                }) };
     }catch(e){ return null }
+  };
+
+  /* ▶ e "trocar ⇄" no cartao novo do Coach (fix 09b, 10/12/2026): o
+     cartao usa as mesmas alternativas e o mesmo menu aberto daqui; os
+     cliques (data-bqtroca / data-bqescolhe / data-bqdesfaz) caem no
+     ouvinte unico do documento, como no fix 08y. */
+  window.bqAcademiaTrocas = {
+    video: urlVideo,
+    alternativas: function(nome, local, nomes){ try{ return alternativas(nome, local, nomes) || [] }catch(e){ return [] } },
+    grupo: function(nome){ var g = grupoDe(nome); return g ? g.nome : '' },
+    menu: function(){ return menuAberto }
   };
   window.bqAcademiaPronta = function(){ return !!HEVY };
 
@@ -22051,6 +22064,14 @@ PARTE('coach com cara de app', function(){
     '#cxAcad li .s{text-align:right;font-size:12.5px;font-weight:800;font-family:"JetBrains Mono",monospace;white-space:nowrap}',
     '#cxAcad li .s small{display:block;font-size:11px;font-weight:600;color:var(--gym)}',
     '#cxAcad .cxFeito{font-size:13px;font-weight:700;color:var(--ok);margin:4px 0 2px}',
+    '#cxAcad .cxBt{white-space:nowrap}',
+    '#cxAcad .cxYt{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;line-height:18px;text-decoration:none;color:#fff;background:#C4302B;vertical-align:1px}',
+    '#cxAcad .cxTr{background:none;border:0;padding:0 0 0 8px;font:inherit;font-size:11.5px;font-weight:800;color:var(--gym);cursor:pointer}',
+    '#cxAcad .cxMenu{grid-column:2 / -1;margin:4px 0 2px;padding:8px;border-radius:10px;background:rgba(128,128,128,.12)}',
+    '#cxAcad .cxMenuT{font-size:11px;color:var(--tx2);margin-bottom:6px}',
+    '#cxAcad .cxMenuL{display:flex;flex-wrap:wrap;gap:6px}',
+    '#cxAcad .cxMenuL span{display:inline-flex;align-items:center}',
+    '#cxAcad .cxMenuL button{padding:6px 10px;border-radius:8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--gym);background:transparent;color:var(--tx)}',
     /* "mais da academia" */
     '#v-coach #bqAcad{margin-top:-4px}',
     '#v-coach #bqAcad > .bqa-t:first-child{font-size:12px;letter-spacing:.06em}'
@@ -22263,21 +22284,58 @@ PARTE('coach com cara de app', function(){
   function itensDe(k, chave, ativo){
     var x = null;
     try{
-      x = ativo && typeof window.bqAcademiaParaGarmin === 'function' ? window.bqAcademiaParaGarmin(k) : null;
-      if((!x || !x.itens || !x.itens.length) && typeof window.bqAcademiaPrevia === 'function') x = window.bqAcademiaPrevia(k, chave);
+      if(typeof window.bqAcademiaPrevia === 'function') x = window.bqAcademiaPrevia(k, ativo ? '' : chave);
+      if((!x || !x.itens || !x.itens.length) && ativo && typeof window.bqAcademiaParaGarmin === 'function') x = window.bqAcademiaParaGarmin(k);
     }catch(e){ x = null }
     return x;
   }
 
-  function htmlLista(x){
+  /* ▶ YouTube e "trocar ⇄" de cada exercicio, como no fix 08y */
+  function extrasDoItem(it, k, local, nomes){
+    var T = window.bqAcademiaTrocas;
+    if(!T) return {botoes: '', menu: ''};
+    var original = it.trocadoDe || it.nome;
+    var chave = k + '|' + original;
+    var aberto = T.menu() === chave;
+    var video = '<a class="cxYt" href="' + esc(T.video(it.nome)) + '" target="_blank" rel="noopener" aria-label="Ver vídeo de ' + esc(it.nome) + '">▶</a>';
+    var alts = it.trocadoDe ? [] : T.alternativas(it.nome, local, nomes);
+    var troca = '';
+    if(it.trocadoDe){
+      troca = '<button type="button" class="cxTr" data-bqdesfaz="' + esc(encodeURIComponent(original)) + '" data-bqdia="' + esc(k) + '">desfazer</button>';
+    }else if(alts.length){
+      troca = '<button type="button" class="cxTr" data-bqtroca="' + esc(encodeURIComponent(original)) + '" data-bqdia="' + esc(k) + '">'
+        + (aberto ? 'fechar' : 'trocar ⇄') + '</button>';
+    }
+    var menu = '';
+    if(aberto && alts.length){
+      menu = '<div class="cxMenu"><div class="cxMenuT">Mesmo movimento (' + esc(T.grupo(it.nome)) + '), '
+        + (local === 'casa' ? 'com o que você tem em casa' : 'com o que a YMCA tem') + ':</div><div class="cxMenuL">'
+        + alts.map(function(n){
+            return '<span><button type="button" data-bqescolhe="' + esc(encodeURIComponent(n)) + '" data-bqde="'
+              + esc(encodeURIComponent(original)) + '" data-bqdia="' + esc(k) + '">' + esc(n) + '</button>'
+              + '<a class="cxYt" href="' + esc(T.video(n)) + '" target="_blank" rel="noopener" aria-label="Ver vídeo de ' + esc(n) + '">▶</a></span>';
+          }).join('') + '</div></div>';
+    }
+    return {botoes: video + troca, menu: menu};
+  }
+
+  function htmlLista(x, k){
     if(!x || !x.itens || !x.itens.length){
       var pronto = typeof window.bqAcademiaPronta === 'function' && window.bqAcademiaPronta();
       return '<div class="cxEx"><div class="cxAq">' + (pronto ? 'Sem lista de exercícios para este tipo nesta fase.' : 'Carregando os exercícios do Hevy…') + '</div></div>';
     }
+    var nomes = x.itens.map(function(it){ return it.nome });
     var lis = x.itens.map(function(it){
       var c = lb(it.peso);
-      return '<li><div class="n">' + esc(it.nome) + (it.nota ? '<small>' + esc(it.nota) + '</small>' : '') + '</div>'
-        + '<div class="s">' + esc(it.series || '') + (c ? '<small>' + esc(c) + '</small>' : '') + '</div></li>';
+      var ex = k ? extrasDoItem(it, k, x.local, nomes) : {botoes: '', menu: ''};
+      var sub = [];
+      if(it.trocadoDe) sub.push('trocado · no lugar de ' + esc(it.trocadoDe) + (x.local !== 'casa' ? ' · no Hevy: ⋯ › Substituir exercício' : ''));
+      else if(it.antes) sub.push('no lugar de ' + esc(it.antes));
+      if(it.nota) sub.push(esc(it.nota));
+      return '<li><div class="n">' + esc(it.nome) + '<span class="cxBt">' + ex.botoes + '</span>'
+        + (sub.length ? '<small>' + sub.join(' · ') + '</small>' : '') + '</div>'
+        + '<div class="s">' + esc(it.series || '') + (c ? '<small>' + esc(c) + '</small>' : '') + '</div>'
+        + ex.menu + '</li>';
     }).join('');
     return '<div class="cxEx"><div class="cxExT"><b>' + esc(x.nome) + '</b><span>' + x.itens.length + ' exercícios</span></div>'
       + (x.aquecimento ? '<p class="cxAq">Aquecimento: ' + esc(x.aquecimento) + '</p>' : '')
@@ -22329,7 +22387,7 @@ PARTE('coach com cara de app', function(){
           + '<div class="cxAcoes">'
           + (escolhido && escolhido !== a.tipo ? '<button type="button" class="pri" data-cxtrocar="' + escolhido + '">Trocar para ' + esc((ROT[escolhido] || '').toLowerCase()) + '</button>' : '')
           + '<button type="button" data-cxoff="1">Desativar</button></div>';
-        corpo += htmlLista(itensDe(k, op && op.chave, true));
+        corpo += htmlLista(itensDe(k, op && op.chave, true), k);
       }else if(feito){
         corpo += '<div class="cxOk"><span class="ic">✓</span><div><b>Treino ' + esc(quando(k)) + ' registrado</b>'
           + '<span>' + esc(ROT[feito] || 'academia') + '</span></div></div>';
@@ -22346,7 +22404,7 @@ PARTE('coach com cara de app', function(){
         corpo += '<div class="cxLoc"><button type="button" data-cxloc="ymca" class="' + (loc !== 'casa' ? 'on' : '') + '">YMCA</button>'
           + '<button type="button" data-cxloc="casa" class="' + (loc === 'casa' ? 'on' : '') + '">Casa</button></div>'
           + '<button type="button" class="cxGo" data-cxgo="' + escolhido + '">💪 Vou à academia ' + esc(quando(k)) + '</button>';
-        corpo += htmlLista(itensDe(k, op && op.chave, false));
+        corpo += htmlLista(itensDe(k, op && op.chave, false), k);
       }
       html += corpo;
       /* status do Garmin: rele o registro do robo enquanto algo estiver indo */
@@ -22360,6 +22418,16 @@ PARTE('coach com cara de app', function(){
   acad.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('button');
     if(!b || b.disabled) return;
+    if(b.hasAttribute('data-bqtroca') || b.hasAttribute('data-bqescolhe') || b.hasAttribute('data-bqdesfaz')){
+      /* a troca em si e do ouvinte do documento; num dia ja ativado a
+         lista nova tambem vai para o relogio */
+      var pp = plano(), kd = b.getAttribute('data-bqdia');
+      if(!b.hasAttribute('data-bqtroca') && pp && kd && (pp.ativadas() || {})[kd]){
+        tentReg = 0;
+        setTimeout(function(){ try{ pp.reenviar(kd) }catch(x){} }, 300);
+      }
+      return;
+    }
     var p = plano();
     if(b.hasAttribute('data-cxdia')){ DIA = b.getAttribute('data-cxdia'); pintarAcad(); return }
     if(b.hasAttribute('data-cxtipo')){ ESCOLHA[DIA] = b.getAttribute('data-cxtipo'); pintarAcad(); return }
