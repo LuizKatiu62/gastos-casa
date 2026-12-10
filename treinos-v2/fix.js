@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '08z';
+const FIX_VERSAO = '08z2';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
