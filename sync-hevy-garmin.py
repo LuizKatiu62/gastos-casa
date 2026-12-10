@@ -399,6 +399,26 @@ def apagar_nosso(g, info):
         return True
     return False
 
+def relogio(g):
+    """O relogio que o Luiz usa (o ultimo sincronizado). GARMIN_DEVICE_ID forca outro."""
+    fixo = os.environ.get("GARMIN_DEVICE_ID", "").strip()
+    if fixo.isdigit():
+        return int(fixo)
+    try:
+        d = chamar(g, "GET", "/device-service/deviceservice/mylastused") or {}
+        return d.get("userDeviceId") or d.get("deviceId")
+    except Exception as e:
+        log(f"::warning::nao achei o relogio: {e}")
+        return None
+
+def enviar_ao_relogio(g, wid, nome, dev):
+    """O mesmo "Enviar ao dispositivo" do app Garmin Connect: poe o treino
+    na fila do relogio; ele chega na proxima sincronizacao."""
+    corpo = [{"deviceId": dev, "messageUrl": f"workout-service/workout/FIT/{wid}",
+              "messageType": "workouts", "messageName": nome, "groupName": None,
+              "priority": 1, "fileType": "FIT", "metaDataId": wid}]
+    chamar(g, "POST", "/device-service/devicemessage/messages", corpo)
+
 def agendar(g, wid, data):
     ag = chamar(g, "POST", f"/workout-service/schedule/{wid}", {"date": data})
     return (ag or {}).get("workoutScheduleId") or (ag or {}).get("id")
@@ -482,6 +502,8 @@ def main():
         imp = impressao(dto)
         ja = reg["dias"].get(data) or {}
         mudou = ja.get("impressao") != imp or not ja.get("workoutId")
+        if ja.get("workoutId") and "noRelogio" not in ja:
+            mudou = True       # de antes do envio automatico ao relogio: manda uma vez
         planos[data] = (dto, imp, mudou)
         resumo(f"### {dto['workoutName']}" + ("" if mudou else " — já está no Garmin, sem mudança"))
         resumo("")
@@ -515,6 +537,9 @@ def main():
 
     g = login_garmin()
     feitos = erros = 0
+    dev = relogio(g) if pendentes else None
+    if pendentes:
+        log(f"Garmin: relogio {dev or '?'} — os treinos vao para a fila dele")
 
     # 1) a 1a versao tinha posto TODAS as rotinas na biblioteca; saem
     for rid, info in list(antigos.items()):
@@ -560,9 +585,19 @@ def main():
                         raise RuntimeError("o Garmin respondeu sem workoutId")
                     sched = agendar(g, wid, data)
                     feito = "criado e agendado"
+                # sem precisar tocar em "Enviar ao dispositivo" no celular
+                no_relogio = False
+                if dev:
+                    try:
+                        enviar_ao_relogio(g, wid, dto["workoutName"], dev)
+                        no_relogio = True
+                        aviso += " · enviado ao relógio (chega na próxima sincronização)"
+                    except Exception as e:
+                        log(f"::warning::{data}: nao consegui mandar ao relogio ({e}); use Enviar ao dispositivo")
+                        aviso += " · ⚠️ não foi para o relógio: use Enviar ao dispositivo"
                 reg["dias"][data] = {"workoutId": wid, "sched": sched, "impressao": imp,
                                      "nome": dto["workoutName"], "enviadoEm": agora_utc(),
-                                     "generico": tentativa == 1}
+                                     "generico": tentativa == 1, "noRelogio": no_relogio}
                 salvar_registro(reg)
                 feitos += 1
                 log(f"Garmin: {dto['workoutName']} -> {feito} em {data}{aviso}")
