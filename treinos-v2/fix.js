@@ -21986,7 +21986,7 @@ PARTE('coach com cara de app', function(){
     /* treino do coach no Hoje */
     '#v-coach #sessBar{border-radius:var(--r-lg,18px);min-height:64px}',
     /* planilha sem cortar */
-    '#v-coach #bqPl table{width:100% !important;table-layout:fixed}',
+    '#v-coach #bqPl table{width:100% !important;min-width:0 !important;table-layout:fixed}',
     '#v-coach #bqPl th.d{width:62px}',
     '#v-coach #bqPl th:nth-child(3){width:48px}',
     '#v-coach #bqPl th.ok{width:30px}',
@@ -21994,7 +21994,7 @@ PARTE('coach com cara de app', function(){
     /* academia antiga: a ativacao agora e o cartao novo */
     '#v-coach #bqAcad .bqAtv{display:none !important}',
     /* cartao novo da academia */
-    '#cxAcad{padding:16px 16px 14px;border:1px solid rgba(247,146,86,.22);background:linear-gradient(180deg,rgba(247,146,86,.08),rgba(247,146,86,0) 120px),var(--s1)}',
+    '#cxAcad{padding:16px 16px 14px;border:1px solid color-mix(in srgb,var(--gym) 28%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--gym) 10%,transparent),transparent 120px),var(--s1)}',
     '#cxAcad .cxH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}',
     '#cxAcad .cxH b{font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}',
     '#cxAcad .cxH b i{width:10px;height:10px;border-radius:3px;background:var(--gym);display:inline-block}',
@@ -22014,14 +22014,14 @@ PARTE('coach com cara de app', function(){
     '#cxAcad .cxTipo.sug em{color:var(--gym)}',
     '#cxAcad .cxTipo.blq{opacity:.55}',
     '#cxAcad .cxTipo.blq em{color:#E0714F}',
-    '#cxAcad .cxTipo.on{background:var(--gym);border-color:var(--gym);color:#1a1006;opacity:1}',
-    '#cxAcad .cxTipo.on em{color:rgba(26,16,6,.75)}',
+    '#cxAcad .cxTipo.on{background:var(--gym);border-color:var(--gym);color:#fff;opacity:1}',
+    '#cxAcad .cxTipo.on em{color:rgba(255,255,255,.85)}',
     '#cxAcad .cxMot{font-size:12px;color:var(--tx2);line-height:1.45;margin:2px 2px 12px}',
     '#cxAcad .cxAviso{font-size:12px;color:#E0714F;margin:-4px 2px 12px}',
     '#cxAcad .cxLoc{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--s2);border-radius:11px;margin-bottom:12px}',
     '#cxAcad .cxLoc button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:9px;padding:8px;background:transparent;color:var(--tx2);cursor:pointer}',
     '#cxAcad .cxLoc button.on{background:var(--s3);color:var(--tx)}',
-    '#cxAcad .cxGo{width:100%;font:inherit;font-size:16px;font-weight:800;border:0;border-radius:14px;padding:15px 12px;background:var(--gym);color:#1a1006;cursor:pointer;box-shadow:0 6px 18px rgba(247,146,86,.25)}',
+    '#cxAcad .cxGo{width:100%;font:inherit;font-size:16px;font-weight:800;border:0;border-radius:14px;padding:15px 12px;background:var(--gym);color:#fff;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--gym) 30%,transparent)}',
     '#cxAcad .cxGo:disabled{opacity:.6}',
     '#cxAcad .cxOk{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:rgba(63,217,138,.1);border:1px solid rgba(63,217,138,.25);margin-bottom:10px}',
     '#cxAcad .cxOk .ic{width:34px;height:34px;flex:none;border-radius:50%;background:var(--ok);color:#06210f;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}',
@@ -22036,7 +22036,7 @@ PARTE('coach com cara de app', function(){
     '@keyframes cxPisca{50%{opacity:.3}}',
     '#cxAcad .cxAcoes{display:flex;gap:6px;margin-bottom:4px}',
     '#cxAcad .cxAcoes button{flex:1;font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--s2);color:var(--tx2);border-radius:11px;padding:9px;cursor:pointer}',
-    '#cxAcad .cxAcoes button.pri{background:var(--gym);color:#1a1006;border-color:var(--gym)}',
+    '#cxAcad .cxAcoes button.pri{background:var(--gym);color:#fff;border-color:var(--gym)}',
     '#cxAcad .cxEx{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}',
     '#cxAcad .cxExT{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}',
     '#cxAcad .cxExT b{font-size:13px}',
@@ -22104,7 +22104,7 @@ PARTE('coach com cara de app', function(){
     var sessBar = porId('sessBar'), sess = porId('sess');
     var dia = [sessBar, sess];
     var p = {
-      hoje: [titHoje].concat(diaFora ? [] : dia).concat([titAcad, acad, porId('bqAcad')]),
+      hoje: [titHoje].concat(diaFora ? [] : dia).concat([acad, porId('bqAcad')]),
       semana: [porId('bqPl')].concat(diaFora === 'semana' ? dia : []).concat([secaoDe('wkRow')]),
       mes: [secaoDe('grid')].concat(diaFora === 'mes' ? dia : []),
       prog: [porId('bqCic'), porId('bqAn')]
