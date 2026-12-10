@@ -10873,7 +10873,14 @@ PARTE('a academia segue a prova e o treinador', function(){
   function enviarAoGarmin(k, saiu){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k)) || k < hoje()) return;
     clearTimeout(timerGarmin);
-    timerGarmin = setTimeout(function(){
+    timerGarmin = setTimeout(async function(){
+      /* o robo le a ativacao em academia_ativada (ja gravada) e a lista
+         de exercicios em garmin_forca: publica a lista AGORA, antes de
+         chamar, para ele nao chegar antes dela (09/12, run 48446603855) */
+      try{
+        if(window.bqForcaGarmin && typeof window.bqForcaGarmin.publicar === 'function')
+          await window.bqForcaGarmin.publicar(true);
+      }catch(e){}
       var t = tokenGarmin();
       if(!t){
         if(!avisouSemToken){
@@ -19833,32 +19840,36 @@ PARTE('academia do dia vai para o relogio', function(){
     return dias;
   }
 
-  var gravando = false;
-  async function publicar(){
-    if(gravando) return;
-    var dias = montar();
-    if(!dias) return;
-    var assin = JSON.stringify(dias);
-    var antes = ''; try{ antes = localStorage.getItem(ULTIMO) || '' }catch(e){}
-    if(assin === antes) return;
-    if(typeof fbToken !== 'function' || typeof FB_DB !== 'string' || typeof FB_COACH !== 'string') return;
-    gravando = true;
-    try{
+  /* forcar = true: grava mesmo que a lista pareca igual a ultima
+     (outro aparelho pode ter sobrescrito o no). Usado pelo botao
+     "Vou a academia" logo antes de chamar o robo (fix 08z2, 09/12). */
+  var emCurso = null;
+  function publicar(forcar){
+    if(emCurso) return emCurso.then(function(){ return forcar ? publicar(true) : false });
+    emCurso = (async function(){
+      var dias = montar();
+      if(!dias) return false;
+      var assin = JSON.stringify(dias);
+      var antes = ''; try{ antes = localStorage.getItem(ULTIMO) || '' }catch(e){}
+      if(assin === antes && !forcar) return true;
+      if(typeof fbToken !== 'function' || typeof FB_DB !== 'string' || typeof FB_COACH !== 'string') return false;
       var t = await fbToken();
-      if(!t) return;
+      if(!t) return false;
       var r = await fetch(FB_DB + '/' + FB_COACH + '/garmin_forca.json?auth=' + t, {
         method: 'PUT', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ gerado: new Date().toISOString(), dias: dias }) });
       if(r.ok){ try{ localStorage.setItem(ULTIMO, assin) }catch(e){} }
-    }catch(e){ console.warn('academia → Garmin:', e && e.message) }
-    finally{ gravando = false }
+      return r.ok;
+    })().catch(function(e){ console.warn('academia → Garmin:', e && e.message); return false })
+       .finally(function(){ emCurso = null });
+    return emCurso;
   }
 
   /* barato: so grava quando a lista muda (ativou, trocou exercicio,
      mudou YMCA/Casa, virou o dia) */
-  setTimeout(publicar, 6000);
-  setInterval(publicar, 20000);
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(publicar, 3000) });
+  setTimeout(function(){ publicar() }, 6000);
+  setInterval(function(){ publicar() }, 20000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(function(){ publicar() }, 3000) });
 
   window.bqForcaGarmin = { montar: montar, publicar: publicar };
 });

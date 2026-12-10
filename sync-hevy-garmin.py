@@ -4,9 +4,10 @@ Academia do dia -> Garmin.
 
 O app (treinos-v2) decide o dia e o tipo da academia — e ele quem evita
 perna antes do longao e dos treinos de qualidade. Quando o Luiz ativa um
-dia ("Vou a academia"), o app grava a lista final daquele dia (YMCA ou
-Casa, com as trocas) em treinos_coach_v2/luiz/garmin_forca. Este robo le
-esse no e poe NAQUELA DATA do calendario do Garmin um treino de forca
+dia ("Vou a academia"), o app grava a ativacao em
+treinos_coach_v2/luiz/academia_ativada (quais dias estao ativos) e a
+lista final daquele dia (YMCA ou Casa, com as trocas) em
+treinos_coach_v2/luiz/garmin_forca. Este robo le os dois e poe NAQUELA DATA do calendario do Garmin um treino de forca
 (exercicio, series, reps, carga em libras, descanso), pronto para o
 relogio executar passo a passo.
 
@@ -32,7 +33,8 @@ from zoneinfo import ZoneInfo
 GARMIN_EMAIL = "lcdsilva@hotmail.com"
 FIREBASE_DB  = "https://gastos-casa-7f431-default-rtdb.firebaseio.com"
 FIREBASE_KEY = "AIzaSyB0hO4m0XPRqmrYegHtkV4KawJA2py1glU"
-NO_PACOTE    = "treinos_coach_v2/luiz/garmin_forca"
+NO_PACOTE    = "treinos_coach_v2/luiz/garmin_forca"      # lista de exercicios de cada dia
+NO_ATIVADAS  = "treinos_coach_v2/luiz/academia_ativada"  # onde o app grava a ativacao (gravarNuvem)
 FUSO         = ZoneInfo("America/Moncton")
 AQUI         = os.path.dirname(os.path.abspath(__file__))
 REGISTRO     = os.path.join(AQUI, "treinos-v2", "garmin-forca.json")
@@ -418,11 +420,51 @@ def main():
     resumo("")
 
     token = firebase_token()
-    pacote = firebase_get(NO_PACOTE, token) or {}
-    dias = {k: v for k, v in (pacote.get("dias") or {}).items()
-            if re.match(r"^\d{4}-\d{2}-\d{2}$", k) and k >= hoje and isinstance(v, dict)}
-    log(f"App: {len(dias)} dia(s) de academia ativado(s) de hoje em diante"
-        + (f" (pacote de {pacote.get('gerado', '?')[:16]})" if pacote else " (o app ainda nao publicou)"))
+
+    # Quem diz QUAIS dias estao ativos e o mesmo no que o botao "Vou a
+    # academia" grava (gravarNuvem em treinos-v2/fix.js): academia_ativada.
+    # O garmin_forca e um pacote derivado, publicado depois pelo app, so
+    # com a lista de exercicios. Ler a ativacao dele fazia o robo chamado
+    # pelo app chegar antes do pacote e achar "nenhuma academia" (09/12).
+    def ler_ativadas():
+        bruto = firebase_get(NO_ATIVADAS, token) or {}
+        return {k: v for k, v in bruto.items()
+                if re.match(r"^\d{4}-\d{2}-\d{2}$", k) and k >= hoje
+                and isinstance(v, dict) and v.get("tipo")}
+
+    def ler_pacote():
+        p = firebase_get(NO_PACOTE, token) or {}
+        return p, {k: v for k, v in (p.get("dias") or {}).items()
+                   if re.match(r"^\d{4}-\d{2}-\d{2}$", k) and isinstance(v, dict) and v.get("itens")}
+
+    ativadas = ler_ativadas()
+    pacote, listas = ler_pacote()
+    # chamado pelo app logo apos ativar e o pacote ainda nao chegou:
+    # espera um pouco e rele (o app publica so de hoje a 7 dias; no
+    # agendamento de 15 min nao espera, a proxima rodada pega)
+    limite = (datetime.now(FUSO).date() + timedelta(days=7)).isoformat()
+    esperas = 3 if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" else 0
+    for _ in range(esperas):
+        faltam = [d for d in ativadas if d not in listas and d <= limite]
+        if not faltam:
+            break
+        log(f"App: {', '.join(faltam)} ativado(s), lista ainda nao publicada — espero 20 s")
+        time.sleep(20)
+        ativadas = ler_ativadas()
+        pacote, listas = ler_pacote()
+
+    dias = {k: listas[k] for k in ativadas if k in listas}
+    sem_lista = sorted(k for k in ativadas if k not in listas)
+    log(f"App: {len(ativadas)} dia(s) de academia ativado(s) de hoje em diante em {NO_ATIVADAS}"
+        + (f"; lista de exercicios de {len(dias)} (pacote de {pacote.get('gerado', '?')[:16]})" if pacote
+           else "; o app ainda nao publicou nenhuma lista"))
+    for d in sem_lista:
+        if d > limite:
+            log(f"App: {d} ativado; a lista sai {7} dias antes, fica para depois")
+            continue
+        msg = (f"{d}: academia ativada ({ativadas[d].get('tipo')}), mas o app nao publicou a lista "
+               f"em {NO_PACOTE}. Abra o app para ele publicar; o que ja estiver no Garmin fica como esta.")
+        log("::warning::" + msg); resumo("> ⚠️ " + msg); resumo("")
 
     try:
         with open(REGISTRO, encoding="utf-8") as f:
@@ -446,7 +488,8 @@ def main():
         resumo("\n".join(linhas(tabela)))
         resumo("")
 
-    sair = [d for d in reg["dias"] if d >= hoje and d not in dias]   # desativados
+    # desativado = saiu de academia_ativada. Dia ativo sem lista ainda nao sai.
+    sair = [d for d in reg["dias"] if d >= hoje and d not in ativadas]
     passados = [d for d in reg["dias"] if d < hoje]
     for d in passados:                                             # ficam no Garmin como historico
         reg["dias"].pop(d, None)
