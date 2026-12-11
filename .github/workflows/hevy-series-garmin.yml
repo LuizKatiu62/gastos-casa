@@ -12,8 +12,6 @@ on:
   workflow_run:
     workflows: ["Hevy Pull"]      # depois de cada leitura do Hevy
     types: [completed]
-  schedule:
-    - cron: '50 */3 * * *'
   workflow_dispatch:
     inputs:
       modo:
