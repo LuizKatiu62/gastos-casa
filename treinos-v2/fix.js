@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '09g';
+const FIX_VERSAO = '09h';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
@@ -22109,6 +22109,7 @@ PARTE('coach com cara de app', function(){
     '#cxAcad .cxAcoes button{flex:1;font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--s2);color:var(--tx2);border-radius:11px;padding:9px;cursor:pointer}',
     '#cxAcad .cxAcoes button.pri{background:var(--gym);color:#fff;border-color:var(--gym)}',
     '#cxAcad .cxReg{margin-top:8px}',
+    '#cxAcad .cxLink{all:unset;cursor:pointer;color:var(--gym);font-weight:700;text-decoration:underline}',
     '#cxAcad .cxReg button{padding:12px;font-size:14px}',
     '#cxAcad .cxRes{font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(128,128,128,.12);margin:4px 0 6px}',
     '#cxAcad .cxRes.ok{color:var(--ok)}',
@@ -22474,18 +22475,20 @@ PARTE('coach com cara de app', function(){
 
   /* "Ja registrei no Hevy" / "Feito em casa" (fix 09g): o mesmo botao do
      cartao antigo; o clique cai no ouvinte do documento (puxarHevy). */
-  function registrar(k, loc){
+  function registrar(k, loc, ativo){
     var h = hoje();
     if(k > h) return '';
     var res = typeof window.bqAcademiaResultado === 'function' ? window.bqAcademiaResultado(k) : null;
     var andando = res && res.tipo === 'andando';
-    var bt = loc === 'casa'
-      ? '<button type="button" class="pri" data-bqcasa="' + esc(k) + '">✓ Marcar como feito em casa</button>'
-      : '<button type="button" class="pri" data-bqpull="' + esc(k) + '" data-bqdia="' + esc(k) + '"' + (andando ? ' disabled' : '') + '>'
+    /* fix 09h: "Ja registrei no Hevy" sempre (YMCA ou casa). Em casa sem
+       Hevy e sem relogio, um link discreto marca o dia a mao. */
+    var bt = '<button type="button" class="' + (ativo ? 'pri' : '') + '" data-bqpull="' + esc(k) + '" data-bqdia="' + esc(k) + '"' + (andando ? ' disabled' : '') + '>'
         + (andando ? 'Buscando no Hevy…' : '✓ Já registrei no Hevy') + '</button>';
     var msg = res ? '<div class="cxRes ' + esc(res.tipo) + '">' + res.html + (res.em ? ' <small>' + esc(res.em) + '</small>' : '') + '</div>' : '';
     return '<div class="cxAcoes cxReg">' + bt + '</div>' + msg
-      + (loc !== 'casa' && !res ? '<div class="cxAq">Treinou com o Hevy? Toque acima depois de salvar lá. Treinou só com o relógio? Não precisa: ele entra sozinho no próximo sync do Garmin.</div>' : '');
+      + (!res ? '<div class="cxAq">Toque acima depois de salvar o treino no Hevy. Treinou só com o relógio? Não precisa tocar: ele entra sozinho no próximo sync do Garmin.'
+        + (loc === 'casa' ? ' Treinou em casa sem Hevy e sem relógio? <button type="button" class="cxLink" data-bqcasa="' + esc(k) + '">marcar como feito</button>.' : '')
+        + '</div>' : '');
   }
 
   var ultimoHtml = '';
@@ -22560,7 +22563,7 @@ PARTE('coach com cara de app', function(){
           + '<div class="cxAcoes">'
           + (escolhido && escolhido !== a.tipo ? '<button type="button" class="pri" data-cxtrocar="' + escolhido + '">Trocar para ' + esc((ROT[escolhido] || '').toLowerCase()) + '</button>' : '')
           + '<button type="button" data-cxoff="1">Desativar</button></div>';
-        corpo += registrar(k, loc);
+        corpo += registrar(k, loc, true);
         corpo += htmlLista(itensDe(k, op && op.chave, true), k);
       }else if(feito){
         corpo += '<div class="cxOk"><span class="ic">✓</span><div><b>Treino ' + esc(quando(k)) + ' registrado</b>'
@@ -22578,7 +22581,7 @@ PARTE('coach com cara de app', function(){
         corpo += '<div class="cxLoc"><button type="button" data-cxloc="ymca" class="' + (loc !== 'casa' ? 'on' : '') + '">YMCA</button>'
           + '<button type="button" data-cxloc="casa" class="' + (loc === 'casa' ? 'on' : '') + '">Casa</button></div>'
           + '<button type="button" class="cxGo" data-cxgo="' + escolhido + '">💪 Vou à academia ' + esc(quando(k)) + '</button>';
-        corpo += registrar(k, loc);
+        corpo += registrar(k, loc, false);
         corpo += htmlLista(itensDe(k, op && op.chave, false), k);
       }
       html += corpo;
