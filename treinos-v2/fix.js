@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '09f';
+const FIX_VERSAO = '09g';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
@@ -13137,6 +13137,8 @@ PARTE('painel da academia', function(){
     pintar();
     try{ if(typeof renderDia === 'function') renderDia() }catch(e){}
   }
+  /* o cartao novo do Coach mostra o mesmo resultado (fix 09g) */
+  window.bqAcademiaResultado = function(iso){ return RESULTADO[iso] || null };
   function rotularTodos(iso, txt){
     try{
       document.querySelectorAll('[data-bqpull="' + iso + '"]').forEach(function(b){
@@ -22106,6 +22108,12 @@ PARTE('coach com cara de app', function(){
     '#cxAcad .cxAcoes{display:flex;gap:6px;margin-bottom:4px}',
     '#cxAcad .cxAcoes button{flex:1;font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--s2);color:var(--tx2);border-radius:11px;padding:9px;cursor:pointer}',
     '#cxAcad .cxAcoes button.pri{background:var(--gym);color:#fff;border-color:var(--gym)}',
+    '#cxAcad .cxReg{margin-top:8px}',
+    '#cxAcad .cxReg button{padding:12px;font-size:14px}',
+    '#cxAcad .cxRes{font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(128,128,128,.12);margin:4px 0 6px}',
+    '#cxAcad .cxRes.ok{color:var(--ok)}',
+    '#cxAcad .cxRes.erro{color:#E0714F}',
+    '#cxAcad .cxRes small{opacity:.6}',
     '#cxAcad .cxEx{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}',
     '#cxAcad .cxExT{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}',
     '#cxAcad .cxExT b{font-size:13px}',
@@ -22342,11 +22350,24 @@ PARTE('coach com cara de app', function(){
       .then(function(){ buscandoReg = false });
   }
 
+  /* o treino no Garmin ja e o deste tipo e local? (pelo nome que o robo deu) */
+  function bate(a, r){
+    var n = String(r && r.nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var re = {superior: /superior|upper/, quadril: /quadril|hip/, pernas: /perna|leg|manutencao/}[a && a.tipo];
+    if(re && !re.test(n)) return false;
+    var casa = /casa\s*$/.test(n);
+    return casa === (local(a && a.dia || '') === 'casa');
+  }
   function statusGarmin(k, a){
     var r = REG && REG.dias ? REG.dias[k] : null;
     var enviado = r && r.enviadoEm ? Date.parse(r.enviadoEm) : 0;
     var ativado = a && a.em ? Date.parse(a.em) : 0;
-    if(r && r.workoutId && (!ativado || enviado >= ativado - 60000)){
+    /* fix 09g: tocar de novo no mesmo tipo nao muda o treino, e o robo
+       nao reenvia — antes ficava "Indo…" piscando para sempre. Conta
+       como entregue se o nome do treino no Garmin bate com o tipo e o
+       local, ou se o robo ja teve 10 min para reagir. */
+    var aa = a ? {tipo: a.tipo, dia: k} : null;
+    if(r && r.workoutId && (!ativado || enviado >= ativado - 60000 || bate(aa, r) || Date.now() - ativado > 600000)){
       if(r.noRelogio) return {cls: 'rel', tx: 'No relógio', dica: 'é só sincronizar'};
       return {cls: 'cal', tx: 'No calendário do Garmin', dica: 'use Enviar ao dispositivo'};
     }
@@ -22451,6 +22472,22 @@ PARTE('coach com cara de app', function(){
       + '<ol>' + lis + '</ol>') + '</div>';
   }
 
+  /* "Ja registrei no Hevy" / "Feito em casa" (fix 09g): o mesmo botao do
+     cartao antigo; o clique cai no ouvinte do documento (puxarHevy). */
+  function registrar(k, loc){
+    var h = hoje();
+    if(k > h) return '';
+    var res = typeof window.bqAcademiaResultado === 'function' ? window.bqAcademiaResultado(k) : null;
+    var andando = res && res.tipo === 'andando';
+    var bt = loc === 'casa'
+      ? '<button type="button" class="pri" data-bqcasa="' + esc(k) + '">✓ Marcar como feito em casa</button>'
+      : '<button type="button" class="pri" data-bqpull="' + esc(k) + '" data-bqdia="' + esc(k) + '"' + (andando ? ' disabled' : '') + '>'
+        + (andando ? 'Buscando no Hevy…' : '✓ Já registrei no Hevy') + '</button>';
+    var msg = res ? '<div class="cxRes ' + esc(res.tipo) + '">' + res.html + (res.em ? ' <small>' + esc(res.em) + '</small>' : '') + '</div>' : '';
+    return '<div class="cxAcoes cxReg">' + bt + '</div>' + msg
+      + (loc !== 'casa' && !res ? '<div class="cxAq">Treinou com o Hevy? Toque acima depois de salvar lá. Treinou só com o relógio? Não precisa: ele entra sozinho no próximo sync do Garmin.</div>' : '');
+  }
+
   var ultimoHtml = '';
   function pintarAcad(){
     var p = plano();
@@ -22523,6 +22560,7 @@ PARTE('coach com cara de app', function(){
           + '<div class="cxAcoes">'
           + (escolhido && escolhido !== a.tipo ? '<button type="button" class="pri" data-cxtrocar="' + escolhido + '">Trocar para ' + esc((ROT[escolhido] || '').toLowerCase()) + '</button>' : '')
           + '<button type="button" data-cxoff="1">Desativar</button></div>';
+        corpo += registrar(k, loc);
         corpo += htmlLista(itensDe(k, op && op.chave, true), k);
       }else if(feito){
         corpo += '<div class="cxOk"><span class="ic">✓</span><div><b>Treino ' + esc(quando(k)) + ' registrado</b>'
@@ -22540,6 +22578,7 @@ PARTE('coach com cara de app', function(){
         corpo += '<div class="cxLoc"><button type="button" data-cxloc="ymca" class="' + (loc !== 'casa' ? 'on' : '') + '">YMCA</button>'
           + '<button type="button" data-cxloc="casa" class="' + (loc === 'casa' ? 'on' : '') + '">Casa</button></div>'
           + '<button type="button" class="cxGo" data-cxgo="' + escolhido + '">💪 Vou à academia ' + esc(quando(k)) + '</button>';
+        corpo += registrar(k, loc);
         corpo += htmlLista(itensDe(k, op && op.chave, false), k);
       }
       html += corpo;
@@ -22578,6 +22617,7 @@ PARTE('coach com cara de app', function(){
       FOTO_ABERTA = FOTO_ABERTA === nf ? '' : nf;
       pintarAcad(); return;
     }
+    if(b.hasAttribute('data-bqpull') || b.hasAttribute('data-bqcasa')) return;
     if(b.hasAttribute('data-bqtroca') || b.hasAttribute('data-bqescolhe') || b.hasAttribute('data-bqdesfaz')){
       /* a troca em si e do ouvinte do documento; num dia ja ativado a
          lista nova tambem vai para o relogio */
