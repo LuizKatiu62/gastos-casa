@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '09h';
+const FIX_VERSAO = '09i';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
@@ -22547,6 +22547,9 @@ PARTE('coach com cara de app', function(){
         }else if(como === 'relogio'){
           corpo += '<div class="cxAq">O relógio não gravou as séries deste treino (ou o sync do Garmin ainda não as trouxe).</div>';
         }
+        /* fix 09i: feito so no relogio? O Hevy ainda pode chegar e passar
+           a valer (series e cargas certas) — o botao continua aqui. */
+        if(como === 'relogio') corpo += registrar(k, local(k), false);
       }else if(a){
         var sg = statusGarmin(k, a);
         corpo += '<div class="cxOk"><span class="ic">✓</span><div><b>Vou à academia ' + esc(quando(k)) + '</b>'
