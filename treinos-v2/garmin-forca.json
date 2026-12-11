@@ -1,11 +1,11 @@
 {
  "_leiame": "Treinos de forca que o sync-hevy-garmin.py pos no Garmin, por data. So o que esta aqui (e tem a marca [forca:data] na descricao) pode ser alterado ou removido pelo robo. Treino do coach nunca.",
- "atualizadoEm": "2026-12-10T22:35:07Z",
+ "atualizadoEm": "2026-12-11T02:02:37Z",
  "dias": {
   "2026-12-10": {
-   "enviadoEm": "2026-12-10T22:35:07Z",
+   "enviadoEm": "2026-12-11T02:02:37Z",
    "generico": false,
-   "impressao": "c9491e4a15212ed1",
+   "impressao": "42bb7bb86ce38134",
    "noRelogio": true,
    "nome": "Força 10/12 · Parte superior · YMCA",
    "sched": 1868383989,
