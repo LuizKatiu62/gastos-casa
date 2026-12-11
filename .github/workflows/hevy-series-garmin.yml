@@ -24,6 +24,10 @@ on:
         options:
           - ensaio
           - gravar
+      dias:
+        description: 'quantos dias para tras olhar'
+        required: false
+        default: '7'
 
 permissions:
   contents: write
@@ -51,6 +55,7 @@ jobs:
         env:
           HEVY_API_KEY:    ${{ secrets.HEVY_API_KEY }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          DIAS: ${{ github.event_name == 'workflow_dispatch' && inputs.dias || '7' }}
           MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || vars.SERIES_MODO || 'ensaio' }}
 
       - name: Guardar o registro
