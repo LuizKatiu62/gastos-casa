@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '09c';
+const FIX_VERSAO = '09d';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
@@ -22121,6 +22121,14 @@ PARTE('coach com cara de app', function(){
     '#cxAcad li .s small{display:block;font-size:11px;font-weight:600;color:var(--gym)}',
     '#cxAcad .cxFeito{font-size:13px;font-weight:700;color:var(--ok);margin:4px 0 2px}',
     '#cxAcad .cxBt{white-space:nowrap}',
+    '#cxAcad .cxFt{background:var(--s3);border:0;border-radius:6px;padding:0 5px;margin-left:6px;font-size:11px;line-height:18px;cursor:pointer;vertical-align:1px}',
+    '#cxAcad .cxFt.on{background:var(--gym)}',
+    '#cxAcad .cxFoto{grid-column:1 / -1;margin:8px 0 4px}',
+    '#cxAcad .cxFotoA{position:relative;border-radius:12px;overflow:hidden;background:#fff;aspect-ratio:4/3}',
+    '#cxAcad .cxFotoA img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}',
+    '#cxAcad .cxFotoA img.f2{animation:cxMov 2.4s steps(1) infinite}',
+    '@keyframes cxMov{0%{opacity:0}50%{opacity:1}}',
+    '#cxAcad .cxFotoL{display:flex;justify-content:space-between;font-size:10.5px;color:var(--tx3);margin-top:4px;padding:0 2px}',
     '#cxAcad .cxYt{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;line-height:18px;text-decoration:none;color:#fff;background:#C4302B;vertical-align:1px}',
     '#cxAcad .cxTr{background:none;border:0;padding:0 0 0 8px;font:inherit;font-size:11.5px;font-weight:800;color:var(--gym);cursor:pointer}',
     '#cxAcad .cxMenu{grid-column:2 / -1;margin:4px 0 2px;padding:8px;border-radius:10px;background:rgba(128,128,128,.12)}',
@@ -22346,6 +22354,28 @@ PARTE('coach com cara de app', function(){
     return x;
   }
 
+  /* ══ FOTOS DO MOVIMENTO (fix 09d, 10/12/2026) ══
+     Pedido do Luiz: "gosto das imagens do Hevy". A interface publica do
+     Hevy nao entrega imagem; aqui vem do free-exercise-db (dominio
+     publico): duas fotos por exercicio, inicio e fim, que se alternam
+     como uma animacao. O mapa nome -> pasta fica em
+     exercicios-imagens.json; exercicio sem par fica so com o ▶. */
+  var FOTOS = null, FOTO_ABERTA = '';
+  fetch('./exercicios-imagens.json', {cache: 'no-cache'})
+    .then(function(r){ return r.ok ? r.json() : null })
+    .then(function(j){ if(j && j.mapa){ FOTOS = j; ultimoHtml = ''; pintarAcad() } })
+    .catch(function(){});
+  function pastaFoto(nome){ return FOTOS && FOTOS.mapa ? FOTOS.mapa[nome] || '' : '' }
+  function htmlFoto(nome){
+    var p = pastaFoto(nome);
+    if(!p) return '';
+    var u = FOTOS.base + p + '/';
+    return '<div class="cxFoto"><div class="cxFotoA">'
+      + '<img src="' + esc(u + '0.jpg') + '" alt="' + esc(nome) + ': início" loading="lazy">'
+      + '<img class="f2" src="' + esc(u + '1.jpg') + '" alt="' + esc(nome) + ': fim" loading="lazy"></div>'
+      + '<div class="cxFotoL"><span>início</span><span>fim</span></div></div>';
+  }
+
   /* ▶ YouTube e "trocar ⇄" de cada exercicio, como no fix 08y */
   function extrasDoItem(it, k, local, nomes){
     var T = window.bqAcademiaTrocas;
@@ -22372,7 +22402,11 @@ PARTE('coach com cara de app', function(){
               + '<a class="cxYt" href="' + esc(T.video(n)) + '" target="_blank" rel="noopener" aria-label="Ver vídeo de ' + esc(n) + '">▶</a></span>';
           }).join('') + '</div></div>';
     }
-    return {botoes: video + troca, menu: menu};
+    var foto = pastaFoto(it.nome)
+      ? '<button type="button" class="cxFt' + (FOTO_ABERTA === it.nome ? ' on' : '') + '" data-cxfoto="' + esc(encodeURIComponent(it.nome)) + '" aria-label="Ver fotos de ' + esc(it.nome) + '">🖼</button>'
+      : '';
+    if(FOTO_ABERTA === it.nome) menu = htmlFoto(it.nome) + menu;
+    return {botoes: foto + video + troca, menu: menu};
   }
 
   function htmlLista(x, k){
@@ -22498,6 +22532,11 @@ PARTE('coach com cara de app', function(){
   acad.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('button');
     if(!b || b.disabled) return;
+    if(b.hasAttribute('data-cxfoto')){
+      var nf = decodeURIComponent(b.getAttribute('data-cxfoto'));
+      FOTO_ABERTA = FOTO_ABERTA === nf ? '' : nf;
+      pintarAcad(); return;
+    }
     if(b.hasAttribute('data-bqtroca') || b.hasAttribute('data-bqescolhe') || b.hasAttribute('data-bqdesfaz')){
       /* a troca em si e do ouvinte do documento; num dia ja ativado a
          lista nova tambem vai para o relogio */
