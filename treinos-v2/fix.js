@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '09e';
+const FIX_VERSAO = '09f';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
@@ -22370,6 +22370,7 @@ PARTE('coach com cara de app', function(){
      exercicios-imagens.json; exercicio sem par fica so com o ▶. */
   var FOTOS = null, FOTO_ABERTA = '';
   var EX_ABERTO = {}, LISTA_FECHADA = {};      // fix 09e: abrir e fechar
+  var FEITO_ABERTO = {};                        // fix 09f: "o que o relogio gravou"
   fetch('./exercicios-imagens.json', {cache: 'no-cache'})
     .then(function(r){ return r.ok ? r.json() : null })
     .then(function(j){ if(j && j.mapa){ FOTOS = j; ultimoHtml = ''; pintarAcad() } })
@@ -22493,13 +22494,16 @@ PARTE('coach com cara de app', function(){
         if(fx && fx.kg) det.push(Math.round(fx.kg).toLocaleString('pt-BR') + ' kg levantados');
         corpo += '<div class="cxOk"><span class="ic">✓</span><div><b>Academia ' + esc(quando(k)) + ' feita</b>'
           + '<span>' + esc(det.join(' · ')) + '</span></div></div>';
-        if(fx && fx.titulo) corpo += '<div class="cxMot">' + esc(fx.titulo) + '</div>';
         if(fx && fx.exercicios && fx.exercicios.length){
-          corpo += '<div class="cxEx"><div class="cxExT"><b>O que o relógio gravou</b><span>' + fx.exercicios.length + ' exercícios</span></div><ol>'
-            + fx.exercicios.map(function(e){
+          /* fechado por padrao (fix 09f): o titulo abre e fecha a lista */
+          var abertoFeito = !!FEITO_ABERTO[k];
+          corpo += '<div class="cxEx"><button type="button" class="cxExT" data-cxfeito="' + esc(k) + '" aria-expanded="' + abertoFeito + '">'
+            + '<b>' + (como === 'relogio' ? 'O que o relógio gravou' : 'O que foi feito') + '</b><span>' + fx.exercicios.length + ' exercícios ' + (abertoFeito ? '▴' : '▾') + '</span></button>'
+            + (abertoFeito ? (fx.titulo && !/^strength$/i.test(fx.titulo) ? '<div class="cxMot">' + esc(fx.titulo) + '</div>' : '')
+              + '<ol>' + fx.exercicios.map(function(e){
                 var c = lb(e.kg);
                 return '<li><div class="n">' + esc(e.nome) + '</div><div class="s">' + esc(e.series || '') + (c ? '<small>' + esc(c) + '</small>' : '') + '</div></li>';
-              }).join('') + '</ol></div>';
+              }).join('') + '</ol>' : '') + '</div>';
         }else if(como === 'relogio'){
           corpo += '<div class="cxAq">O relógio não gravou as séries deste treino (ou o sync do Garmin ainda não as trouxe).</div>';
         }
@@ -22557,6 +22561,11 @@ PARTE('coach com cara de app', function(){
         var nm = ce.slice(ce.indexOf('|') + 1);
         if(FOTO_ABERTA === nm) FOTO_ABERTA = '';
       }else EX_ABERTO[ce] = 1;
+      pintarAcad(); return;
+    }
+    if(b.hasAttribute('data-cxfeito')){
+      var kf = b.getAttribute('data-cxfeito');
+      if(FEITO_ABERTO[kf]) delete FEITO_ABERTO[kf]; else FEITO_ABERTO[kf] = 1;
       pintarAcad(); return;
     }
     if(b.hasAttribute('data-cxlista')){
