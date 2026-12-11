@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '09d';
+const FIX_VERSAO = '09e';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
@@ -22120,10 +22120,18 @@ PARTE('coach com cara de app', function(){
     '#cxAcad li .s{text-align:right;font-size:12.5px;font-weight:800;font-family:"JetBrains Mono",monospace;white-space:nowrap}',
     '#cxAcad li .s small{display:block;font-size:11px;font-weight:600;color:var(--gym)}',
     '#cxAcad .cxFeito{font-size:13px;font-weight:700;color:var(--ok);margin:4px 0 2px}',
-    '#cxAcad .cxBt{white-space:nowrap}',
+    '#cxAcad .cxBt{white-space:nowrap;margin:6px 0 2px}',
+    '#cxAcad .cxBt > *:first-child{margin-left:0}',
+    '#cxAcad .cxLiH{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1.25;min-height:28px}',
+    '#cxAcad .cxCh{font-style:normal;font-size:11px;color:var(--tx3);margin-left:auto;padding-left:6px}',
+    '#cxAcad .cxTrc{font-style:normal;font-size:10px;font-weight:800;color:var(--gym);text-transform:uppercase;letter-spacing:.04em}',
+    '#cxAcad li.ab{background:rgba(127,127,127,.06);border-radius:10px;margin:0 -6px;padding-left:6px;padding-right:6px}',
+    '#cxAcad .cxDet{grid-column:2 / -1;padding-bottom:4px}',
+    '#cxAcad .cxDet > small{display:block;font-size:11.5px;color:var(--tx2);line-height:1.4}',
+    '#cxAcad button.cxExT{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;margin-bottom:4px;min-height:28px}',
     '#cxAcad .cxFt{background:var(--s3);border:0;border-radius:6px;padding:0 5px;margin-left:6px;font-size:11px;line-height:18px;cursor:pointer;vertical-align:1px}',
     '#cxAcad .cxFt.on{background:var(--gym)}',
-    '#cxAcad .cxFoto{grid-column:1 / -1;margin:8px 0 4px}',
+    '#cxAcad .cxFoto{margin:8px 0 4px}',
     '#cxAcad .cxFotoA{position:relative;border-radius:12px;overflow:hidden;background:#fff;aspect-ratio:4/3}',
     '#cxAcad .cxFotoA img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}',
     '#cxAcad .cxFotoA img.f2{animation:cxMov 2.4s steps(1) infinite}',
@@ -22131,7 +22139,7 @@ PARTE('coach com cara de app', function(){
     '#cxAcad .cxFotoL{display:flex;justify-content:space-between;font-size:10.5px;color:var(--tx3);margin-top:4px;padding:0 2px}',
     '#cxAcad .cxYt{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;line-height:18px;text-decoration:none;color:#fff;background:#C4302B;vertical-align:1px}',
     '#cxAcad .cxTr{background:none;border:0;padding:0 0 0 8px;font:inherit;font-size:11.5px;font-weight:800;color:var(--gym);cursor:pointer}',
-    '#cxAcad .cxMenu{grid-column:2 / -1;margin:4px 0 2px;padding:8px;border-radius:10px;background:rgba(128,128,128,.12)}',
+    '#cxAcad .cxMenu{margin:4px 0 2px;padding:8px;border-radius:10px;background:rgba(128,128,128,.12)}',
     '#cxAcad .cxMenuT{font-size:11px;color:var(--tx2);margin-bottom:6px}',
     '#cxAcad .cxMenuL{display:flex;flex-wrap:wrap;gap:6px}',
     '#cxAcad .cxMenuL span{display:inline-flex;align-items:center}',
@@ -22361,6 +22369,7 @@ PARTE('coach com cara de app', function(){
      como uma animacao. O mapa nome -> pasta fica em
      exercicios-imagens.json; exercicio sem par fica so com o ▶. */
   var FOTOS = null, FOTO_ABERTA = '';
+  var EX_ABERTO = {}, LISTA_FECHADA = {};      // fix 09e: abrir e fechar
   fetch('./exercicios-imagens.json', {cache: 'no-cache'})
     .then(function(r){ return r.ok ? r.json() : null })
     .then(function(j){ if(j && j.mapa){ FOTOS = j; ultimoHtml = ''; pintarAcad() } })
@@ -22422,14 +22431,23 @@ PARTE('coach com cara de app', function(){
       if(it.trocadoDe) sub.push('trocado · no lugar de ' + esc(it.trocadoDe) + (x.local !== 'casa' ? ' · no Hevy: ⋯ › Substituir exercício' : ''));
       else if(it.antes) sub.push('no lugar de ' + esc(it.antes));
       if(it.nota) sub.push(esc(it.nota));
-      return '<li><div class="n">' + esc(it.nome) + '<span class="cxBt">' + ex.botoes + '</span>'
-        + (sub.length ? '<small>' + sub.join(' · ') + '</small>' : '') + '</div>'
+      /* fechado por padrao (fix 09e): so nome e series; tocar abre o
+         resto. Menu de troca ou foto abertos mantem o exercicio aberto. */
+      var chEx = k + '|' + (it.trocadoDe || it.nome);
+      var aberto = !!EX_ABERTO[chEx] || !!ex.menu;
+      return '<li class="' + (aberto ? 'ab' : '') + '">'
+        + '<button type="button" class="n cxLiH" data-cxex="' + esc(encodeURIComponent(chEx)) + '" aria-expanded="' + aberto + '">'
+        + esc(it.nome) + (it.trocadoDe ? ' <em class="cxTrc">trocado</em>' : '') + '<i class="cxCh">' + (aberto ? '▴' : '▾') + '</i></button>'
         + '<div class="s">' + esc(it.series || '') + (c ? '<small>' + esc(c) + '</small>' : '') + '</div>'
-        + ex.menu + '</li>';
+        + (aberto ? '<div class="cxDet">' + (sub.length ? '<small>' + sub.join(' · ') + '</small>' : '')
+            + '<div class="cxBt">' + ex.botoes + '</div>' + ex.menu + '</div>' : '')
+        + '</li>';
     }).join('');
-    return '<div class="cxEx"><div class="cxExT"><b>' + esc(x.nome) + '</b><span>' + x.itens.length + ' exercícios</span></div>'
-      + (x.aquecimento ? '<p class="cxAq">Aquecimento: ' + esc(x.aquecimento) + '</p>' : '')
-      + '<ol>' + lis + '</ol></div>';
+    var fechada = !!LISTA_FECHADA[k];
+    return '<div class="cxEx"><button type="button" class="cxExT" data-cxlista="' + esc(k) + '" aria-expanded="' + !fechada + '">'
+      + '<b>' + esc(x.nome) + '</b><span>' + x.itens.length + ' exercícios ' + (fechada ? '▾' : '▴') + '</span></button>'
+      + (fechada ? '' : (x.aquecimento ? '<p class="cxAq">Aquecimento: ' + esc(x.aquecimento) + '</p>' : '')
+      + '<ol>' + lis + '</ol>') + '</div>';
   }
 
   var ultimoHtml = '';
@@ -22532,6 +22550,20 @@ PARTE('coach com cara de app', function(){
   acad.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('button');
     if(!b || b.disabled) return;
+    if(b.hasAttribute('data-cxex')){
+      var ce = decodeURIComponent(b.getAttribute('data-cxex'));
+      if(EX_ABERTO[ce]){
+        delete EX_ABERTO[ce];
+        var nm = ce.slice(ce.indexOf('|') + 1);
+        if(FOTO_ABERTA === nm) FOTO_ABERTA = '';
+      }else EX_ABERTO[ce] = 1;
+      pintarAcad(); return;
+    }
+    if(b.hasAttribute('data-cxlista')){
+      var kl = b.getAttribute('data-cxlista');
+      if(LISTA_FECHADA[kl]) delete LISTA_FECHADA[kl]; else LISTA_FECHADA[kl] = 1;
+      pintarAcad(); return;
+    }
     if(b.hasAttribute('data-cxfoto')){
       var nf = decodeURIComponent(b.getAttribute('data-cxfoto'));
       FOTO_ABERTA = FOTO_ABERTA === nf ? '' : nf;
