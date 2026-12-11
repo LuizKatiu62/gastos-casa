@@ -1,0 +1,65 @@
+name: Series do Hevy no Garmin
+
+# Troca as series da atividade de forca do relogio pelas do Hevy (nome
+# do exercicio, reps e carga), no mesmo dia e horario. Tempo, FC e
+# calorias ficam como o relogio gravou. Ver sync-hevy-series-garmin.py.
+#
+# Comeca em ENSAIO: so mostra o que faria. Para gravar de verdade:
+# variavel do repositorio SERIES_MODO = gravar (ou rodar a mao com
+# modo = gravar).
+
+on:
+  workflow_run:
+    workflows: ["Hevy Pull"]      # depois de cada leitura do Hevy
+    types: [completed]
+  schedule:
+    - cron: '50 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'ensaio = so mostra · gravar = troca as series no Garmin'
+        required: true
+        default: ensaio
+        type: choice
+        options:
+          - ensaio
+          - gravar
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hevy-series-garmin
+  cancel-in-progress: false
+
+jobs:
+  series:
+    runs-on: ubuntu-latest
+    if: github.repository == 'LuizKatiu62/gastos-casa'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependências
+        run: pip install garminconnect
+
+      - name: Séries do Hevy → atividade de força do Garmin
+        run: python sync-hevy-series-garmin.py
+        env:
+          HEVY_API_KEY:    ${{ secrets.HEVY_API_KEY }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || vars.SERIES_MODO || 'ensaio' }}
+
+      - name: Guardar o registro
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain treinos-v2/garmin-series.json)" ]; then
+            git config user.name  "hevy-series"
+            git config user.email "hevy-series@users.noreply.github.com"
+            git add treinos-v2/garmin-series.json
+            git commit -m "series do Hevy no Garmin: $(date -u +%Y-%m-%d\ %H:%M) UTC"
+            git pull --rebase origin main && git push
+          fi
