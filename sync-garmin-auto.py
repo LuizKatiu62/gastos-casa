@@ -989,7 +989,8 @@ def anexar_series_forca(api, treinos, limite=80):
             mostrado = 1
         grupos, volume = [], 0.0
         for x in ativos:
-            nome = _nome_exercicio((x.get("exercises") or [{}])[0])
+            e0 = (x.get("exercises") or [{}])[0] or {}
+            nome = _nome_exercicio(e0)
             reps = int(x.get("repetitionCount") or 0)
             kg = _kg_da_serie(x)
             volume += reps * kg
@@ -997,7 +998,8 @@ def anexar_series_forca(api, treinos, limite=80):
                 grupos[-1]["reps"].append(reps)
                 grupos[-1]["kg"] = max(grupos[-1]["kg"], kg)
             else:
-                grupos.append({"nome": nome, "reps": [reps], "kg": kg})
+                grupos.append({"nome": nome, "reps": [reps], "kg": kg,
+                               "cat": e0.get("category") or "", "ex": e0.get("name") or ""})
         ex = []
         for gr in grupos:
             reps = [r for r in gr["reps"] if r]
@@ -1007,7 +1009,8 @@ def anexar_series_forca(api, treinos, limite=80):
                 series = f"{len(gr['reps'])}×{min(reps)}-{max(reps)}"
             else:
                 series = f"{len(gr['reps'])} séries"
-            ex.append({"nome": gr["nome"], "series": series, "kg": round(gr["kg"], 1)})
+            ex.append({"nome": gr["nome"], "series": series, "kg": round(gr["kg"], 1),
+                       "cat": gr["cat"], "ex": gr["ex"]})
         t["exercicios"] = ex
         t["kgLevantado"] = round(volume)
         t["seriesFeitas"] = len(ativos)

@@ -179,6 +179,33 @@ def cargas_do_hevy():
     except Exception:
         return {}
 
+def cargas_do_relogio(token):
+    """A ultima carga que o RELOGIO gravou de cada exercicio (10/12/2026).
+    O Luiz parou de usar o Hevy em outubro: as cargas de la ficaram
+    velhas ou nao existem, e o treino ia ao relogio sem peso. O sync do
+    Garmin grava em treinos/luiz/atividades as series de cada treino de
+    forca, com a categoria e o nome do exercicio no Garmin; aqui volto
+    do par (categoria, nome) para o nome do app pelo MAPA."""
+    try:
+        ativ = firebase_get("treinos/luiz/atividades", token) or []
+    except SystemExit:
+        return {}
+    if isinstance(ativ, dict):
+        ativ = list(ativ.values())
+    ultimo = {}
+    for t in sorted((a for a in ativ if isinstance(a, dict) and a.get("esporte") == "academia"),
+                    key=lambda a: a.get("data", "")):
+        for e in t.get("exercicios") or []:
+            kg = float(e.get("kg") or 0)
+            if kg > 0 and e.get("cat") and e.get("ex"):
+                ultimo[(e["cat"], e["ex"])] = (kg, t.get("data", ""))
+    out = {}
+    for nome, par in MAPA.items():
+        if par in ultimo:
+            kg, em = ultimo[par]
+            out[nome] = {"atual": kg, "atualEm": em, "fonte": "relogio"}
+    return out
+
 def peso(kg):
     if not kg or kg <= 0:
         return None
@@ -495,6 +522,13 @@ def main():
     reg.setdefault("dias", {})
 
     cargas = cargas_do_hevy()
+    rel = cargas_do_relogio(token)
+    for nome, c in rel.items():
+        h = cargas.get(nome) or {}
+        if not h.get("atual") or str(c["atualEm"]) >= str(h.get("atualEm") or ""):
+            cargas[nome] = c
+    if rel:
+        log(f"Cargas: {len(rel)} exercicio(s) com carga gravada no relogio")
     planos, genericos = {}, set()
     for data in sorted(dias):
         dto, sem, tabela = montar(data, dias[data], cargas)
