@@ -80,7 +80,7 @@
       escolha dos anos por botão, variação só nos meses em comum
    ══════════════════════════════════════════════════════════════════ */
 
-const FIX_VERSAO = '09b';
+const FIX_VERSAO = '09c';
 /* TIROS DO TITULO (fix 08w, 26/11/2026). O treino do coach vem com o
    titulo pronto, ex. "8× 300", "6x800 m", "5 x 1 km". Antes o app
    ignorava isso e montava SEMPRE tiros de 600 m (5×600 no lugar de
@@ -10713,6 +10713,10 @@ PARTE('a academia segue a prova e o treinador', function(){
     var como = feitoNoDia(k);
     if(!como) return '';
     var s = sessoesDoHevy().filter(function(x){ return x && x.data === k })[0];
+    /* feito so no relogio: o titulo do treino que o robo mandou */
+    if(!s){
+      try{ s = (window.bqGym ? window.bqGym.sessoes() : []).filter(function(x){ return x && x.data === k })[0] }catch(e){}
+    }
     return (s && tipoDoTitulo(s.titulo)) || 'pernas';
   }
 
@@ -12834,6 +12838,15 @@ PARTE('painel da academia', function(){
         : '';
       return '<div class="bqAcoes" style="margin-top:10px;font-size:13px;font-weight:800;color:#3FD98A">' + s + faltou + velho + '</div>' + extra;
     }
+    if(como === 'relogio'){
+      var rl = relogioNoDia(iso) || {};
+      var nEx = (rl.exercicios || []).length;
+      return '<div class="bqAcoes" style="margin-top:10px;font-size:13px;font-weight:800;color:#3FD98A">✓ Feito no relógio'
+        + (nEx ? ' · ' + nEx + ' exercícios' : '')
+        + (rl.min ? ' · ' + rl.min + ' min' : '')
+        + (rl.kg ? ' · ' + Math.round(rl.kg).toLocaleString('pt-BR') + ' kg levantados' : '')
+        + '</div>';
+    }
     if(como === 'casa'){
       return '<div class="bqAcoes" style="margin-top:10px">'
         + '<div style="font-size:13px;font-weight:800;color:#3FD98A;margin-bottom:8px">✓ Feito em casa</div>'
@@ -13269,11 +13282,47 @@ PARTE('painel da academia', function(){
     return (HEVY && Array.isArray(HEVY.sessoes)) ? HEVY.sessoes : [];
   }
 
+  /* ══ A ACADEMIA FEITA PELO RELOGIO (fix 09c, 10/12/2026) ══
+     Desde outubro o Luiz faz a academia com o treino que o robo manda
+     ao relogio e nao registra mais no Hevy. O app so via "feito" (e so
+     somava peso) pelo Hevy: o dia ficava pendente, o peso dos 7 dias
+     em 0, e a sugestao do proximo tipo errava. Agora o treino de forca
+     do Garmin conta como feito, com as series e a carga que o relogio
+     gravou (o sync do Garmin traz em kg e ex). Ordem de confianca no
+     mesmo dia: Hevy, relogio, casa. */
+  function sessoesRelogio(){
+    var runs = (typeof ST === 'object' && ST && ST.runs) || [];
+    var porDia = {};
+    runs.forEach(function(r){
+      if(!r || r.mod !== 'forca' || !isFinite(r.d)) return;
+      var k;
+      try{ k = iso(addD(HOJE, -r.d)) }catch(e){ return }
+      var s = porDia[k] || (porDia[k] = {data: k, relogio: true, titulo: '', min: 0, kg: 0, exercicios: []});
+      if(!s.titulo && r.titulo) s.titulo = r.titulo;
+      s.min += Math.round((+r.dur || 0) / 60);
+      s.kg += +r.kg || 0;
+      if(Array.isArray(r.ex)) s.exercicios = s.exercicios.concat(r.ex);
+    });
+    return Object.keys(porDia).map(function(k){
+      var s = porDia[k];
+      if(!s.titulo) s.titulo = 'Força (relógio)';
+      return s;
+    });
+  }
+  function relogioNoDia(iso_){
+    return sessoesRelogio().filter(function(s){ return s.data === iso_ })[0] || null;
+  }
+
   /* Hevy + casa, em ordem de data. Dia com Hevy e casa conta uma vez
      so: vale o Hevy, que tem o detalhe. */
   function sessoesFeitas(){
     var l = sessoesHevy().slice(), tem = {};
     l.forEach(function(s){ if(s && s.data) tem[s.data] = 1 });
+    sessoesRelogio().forEach(function(s){
+      if(tem[s.data]) return;
+      tem[s.data] = 1;
+      l.push(s);
+    });
     Object.keys(CASA_FEITA || {}).forEach(function(iso){
       if(tem[iso] || !CASA_FEITA[iso]) return;
       l.push({data: iso, casa: true, min: +CASA_FEITA[iso].min || MIN_CASA});
@@ -13285,6 +13334,7 @@ PARTE('painel da academia', function(){
   /* 'hevy', 'casa' ou '' */
   function comoFoiFeito(iso){
     if(sessoesHevy().some(function(s){ return s && s.data === iso })) return 'hevy';
+    if(relogioNoDia(iso)) return 'relogio';
     if(feitoEmCasa(iso)) return 'casa';
     return '';
   }
@@ -13616,6 +13666,12 @@ PARTE('painel da academia', function(){
         out.push({data: s.data, fonte: 'hevy', titulo: s.titulo || 'Treino no Hevy',
                   min: +s.min || 0, kg: +s.kg || 0});
       });
+      sessoesRelogio().forEach(function(s){
+        if(tem[s.data]) return;
+        tem[s.data] = 1;
+        out.push({data: s.data, fonte: 'relogio', titulo: s.titulo, min: s.min, kg: s.kg,
+                  exercicios: s.exercicios});
+      });
       Object.keys(CASA_FEITA || {}).forEach(function(iso){
         if(tem[iso] || !CASA_FEITA[iso]) return;
         out.push({data: iso, fonte: 'casa', titulo: 'Treino em casa',
@@ -13747,7 +13803,7 @@ PARTE('aba gym', function(){
     var html = '<div id="bqGymSub" style="font-size:11.5px;color:var(--tx3);margin:0 2px 12px;line-height:1.45">'
       + 'Últimos ' + ST.periodo + ' dias'
       + (partes.length ? ' · ' + partes.join(' · ') : '')
-      + '. Peso total = carga × repetições de todas as séries registradas no Hevy.'
+      + '. Peso total = carga × repetições de todas as séries registradas no Hevy ou no relógio.'
       + (ST.periodo > 182 ? ' O Hevy entrega aqui os últimos 6 meses.' : '')
       + '</div>';
 
@@ -16505,7 +16561,7 @@ PARTE('ingles', function(){
   'Carregando os dados do Hevy…':'Loading your Hevy data…',
   'Os exercícios deste dia chegam na próxima leitura do Hevy (Hevy Pull).':'This day\'s exercises arrive on the next Hevy read (Hevy Pull).',
   'Sua rotina do Hevy, que já é toda de casa.':'Your Hevy routine — already all home exercises.',
-  'Peso total = carga × repetições de todas as séries registradas no Hevy.':'Total weight = load × reps across every set logged in Hevy.',
+  'Peso total = carga × repetições de todas as séries registradas no Hevy ou no relógio.':'Total weight = load × reps across every set logged in Hevy or on the watch.',
   'Nenhum treino de academia neste intervalo.':'No gym workouts in this range.',
   'Feito também no Hevy, fora do plano:':'Also done in Hevy, outside the plan:',
   'Carregando os treinos do Hevy…':'Loading your Hevy workouts…',
@@ -17983,7 +18039,7 @@ PARTE('ingles', function(){
   'Carga que você faria 7 vezes, não mais. Pare com 2 repetições de sobra.':'A load you could do 7 times, no more. Stop with 2 reps in reserve.',
   'Distância contínua. Prepara cabeça e ombros para o tempo real da prova.':'Continuous distance. It prepares head and shoulders for the real race time.',
   'Não registrado. Se treinou, registre no Hevy e toque em “Já registrei”.':'Not logged. If you trained, log it in Hevy and tap “Logged it in Hevy”.',
-  '. Peso total = carga × repetições de todas as séries registradas no Hevy.':'. Total weight = load × reps across every set logged in Hevy.',
+  '. Peso total = carga × repetições de todas as séries registradas no Hevy ou no relógio.':'. Total weight = load × reps across every set logged in Hevy or on the watch.',
   '3 × 30 segundos no ritmo de prova, com 2 minutos de giro leve entre eles.':'3 × 30 seconds at race pace, with 2 minutes of easy spinning between them.',
   'o que conta para outubro é o que suas pernas fizeram nas últimas semanas.':'what counts for October is what your legs did in the last few weeks.',
   'semanas — o plano entra direto na fase final, com foco em chegar inteiro.':'weeks — the plan goes straight into the final phase, focused on arriving in one piece.',
@@ -22371,7 +22427,31 @@ PARTE('coach com cara de app', function(){
         + '<div class="cxDias">' + chips + '</div>';
 
       var corpo = '';
-      if(a){
+      /* ja feito (Hevy, relogio ou casa): mostra o que foi feito */
+      var como = k <= h && typeof window.bqAcademiaFeita === 'function' ? window.bqAcademiaFeita(k) : '';
+      var fx = null;
+      if(como){
+        try{ fx = (window.bqGym ? window.bqGym.sessoes() : []).filter(function(x){ return x.data === k })[0] || null }catch(e){}
+      }
+      if(como){
+        var onde = {hevy: 'no Hevy', relogio: 'no relógio', casa: 'em casa'}[como] || '';
+        var det = [onde];
+        if(fx && fx.exercicios && fx.exercicios.length) det.push(fx.exercicios.length + ' exercícios');
+        if(fx && fx.min) det.push(fx.min + ' min');
+        if(fx && fx.kg) det.push(Math.round(fx.kg).toLocaleString('pt-BR') + ' kg levantados');
+        corpo += '<div class="cxOk"><span class="ic">✓</span><div><b>Academia ' + esc(quando(k)) + ' feita</b>'
+          + '<span>' + esc(det.join(' · ')) + '</span></div></div>';
+        if(fx && fx.titulo) corpo += '<div class="cxMot">' + esc(fx.titulo) + '</div>';
+        if(fx && fx.exercicios && fx.exercicios.length){
+          corpo += '<div class="cxEx"><div class="cxExT"><b>O que o relógio gravou</b><span>' + fx.exercicios.length + ' exercícios</span></div><ol>'
+            + fx.exercicios.map(function(e){
+                var c = lb(e.kg);
+                return '<li><div class="n">' + esc(e.nome) + '</div><div class="s">' + esc(e.series || '') + (c ? '<small>' + esc(c) + '</small>' : '') + '</div></li>';
+              }).join('') + '</ol></div>';
+        }else if(como === 'relogio'){
+          corpo += '<div class="cxAq">O relógio não gravou as séries deste treino (ou o sync do Garmin ainda não as trouxe).</div>';
+        }
+      }else if(a){
         var sg = statusGarmin(k, a);
         corpo += '<div class="cxOk"><span class="ic">✓</span><div><b>Vou à academia ' + esc(quando(k)) + '</b>'
           + '<span>' + esc(ROT[a.tipo] || a.tipo) + ' · ' + (loc === 'casa' ? 'em casa' : 'YMCA') + '</span></div></div>'

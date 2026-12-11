@@ -939,6 +939,82 @@ def anexar_parciais(api, treinos, hoje):
     log(f"Longoes: {serie} pela serie, {voltas} pelas voltas, {com_stamina} com stamina")
 
 
+# ── ACADEMIA PELO RELOGIO (10/12/2026) ────────────────────────────
+# Desde outubro o Luiz faz a academia com o treino que o robo
+# hevy-garmin manda ao relogio, e nao registra mais no Hevy. O app so
+# contava como "feita" (e so somava peso) o que vinha do Hevy: a
+# academia sumia e o peso dos ultimos 7 dias ficava em 0. Aqui cada
+# treino de forca do Garmin ganha as series que o relogio gravou:
+#   exercicios  — [{nome, series "3x8", kg (a maior carga)}]
+#   kgLevantado — carga x repeticoes de todas as series, em kg
+def _nome_exercicio(ex):
+    bruto = (ex or {}).get("name") or (ex or {}).get("category") or ""
+    if not bruto or bruto.upper() == "UNKNOWN":
+        return "Exercício"
+    return bruto.replace("_", " ").title()
+
+
+def _kg_da_serie(st):
+    w = st.get("weight")
+    if w is None:
+        return 0.0
+    try:
+        w = float(w)
+    except (TypeError, ValueError):
+        return 0.0
+    # a API devolve a carga em gramas (20 kg = 20000)
+    return w / 1000.0 if w > 500 else w
+
+
+def anexar_series_forca(api, treinos, limite=80):
+    g, _ = _garth(api)
+    if g is None:
+        log("Academia: sem acesso ao Garmin para ler as series")
+        return
+    alvo = [t for t in treinos if t.get("esporte") == "academia" and t.get("garminId")]
+    alvo.sort(key=lambda t: t.get("data", ""), reverse=True)
+    ok = mostrado = 0
+    for t in alvo[:limite]:
+        try:
+            j = _chamar(g, "GET", f"/activity-service/activity/{t['garminId']}/exerciseSets")
+        except Exception as e:
+            log(f"Academia: series de {t['data']} falharam: {e}")
+            continue
+        sets = (j or {}).get("exerciseSets") or []
+        ativos = [x for x in sets if str(x.get("setType", "")).upper() == "ACTIVE"]
+        if ativos and not mostrado:
+            a = ativos[0]
+            log(f"Academia: exemplo de serie ({t['data']}): reps={a.get('repetitionCount')} "
+                f"weight={a.get('weight')} exercicio={(a.get('exercises') or [{}])[0]}")
+            mostrado = 1
+        grupos, volume = [], 0.0
+        for x in ativos:
+            nome = _nome_exercicio((x.get("exercises") or [{}])[0])
+            reps = int(x.get("repetitionCount") or 0)
+            kg = _kg_da_serie(x)
+            volume += reps * kg
+            if grupos and grupos[-1]["nome"] == nome:
+                grupos[-1]["reps"].append(reps)
+                grupos[-1]["kg"] = max(grupos[-1]["kg"], kg)
+            else:
+                grupos.append({"nome": nome, "reps": [reps], "kg": kg})
+        ex = []
+        for gr in grupos:
+            reps = [r for r in gr["reps"] if r]
+            if reps and len(set(reps)) == 1:
+                series = f"{len(gr['reps'])}×{reps[0]}"
+            elif reps:
+                series = f"{len(gr['reps'])}×{min(reps)}-{max(reps)}"
+            else:
+                series = f"{len(gr['reps'])} séries"
+            ex.append({"nome": gr["nome"], "series": series, "kg": round(gr["kg"], 1)})
+        t["exercicios"] = ex
+        t["kgLevantado"] = round(volume)
+        t["seriesFeitas"] = len(ativos)
+        ok += 1
+    log(f"Academia: series lidas em {ok} de {len(alvo[:limite])} treinos de forca do relogio")
+
+
 def env_int(name, default, min_v=1, max_v=365):
     raw = (os.environ.get(name, "") or "").strip()
     if not raw:
@@ -1244,6 +1320,10 @@ def main():
     except Exception as e:
         # o detalhe e extra: se falhar, o resto do sync segue igual
         log(f"AVISO: detalhe dos longoes falhou: {e}")
+    try:
+        anexar_series_forca(api, treinos)
+    except Exception as e:
+        log(f"AVISO: series da academia falharam: {e}")
 
     ignorados = len(raw) - len(treinos)
     log(f"{len(treinos)} treinos para sincronizar | {ignorados} ignorados")

@@ -1889,6 +1889,8 @@ function mapAtividade(a){
     dur: isFinite(dur)?dur:km*pace,
     fc:n(a.fcMed), cad:n(a.cadencia), osc:n(a.oscilacao), gct:n(a.contatoSolo),
     vr:n(a.razaoVertical), bal:n(a.balanco), vo2:n(a.vo2max),
+    // academia pelo relogio (10/12/2026): series e carga gravadas no Garmin
+    kg: +a.kgLevantado || 0, ex: Array.isArray(a.exercicios) ? a.exercicios : null,
     // O que conta como corrida vem do esporte gravado no sync, nao do ritmo.
     // A regra antiga (pace >= 840, ou seja 14:00/km) descartava trilha lenta
     // que era corrida de verdade e, ao mesmo tempo, deixava entrar caminhada
