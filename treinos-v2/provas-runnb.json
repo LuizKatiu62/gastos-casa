@@ -1,24 +1,9 @@
 {
  "_leia": "Gerado por sync-provas-runnb.py a partir de https://secure.runnb.ca/calendar/. Nao edite: e regravado. Para corrigir uma prova, ponha a versao certa em provas.json (a lista curada vence).",
- "atualizado": "2026-12-08",
- "geradoEm": "2026-12-08T00:34Z",
+ "atualizado": "2026-12-15",
+ "geradoEm": "2026-12-15T08:44Z",
  "fonte": "https://secure.runnb.ca/calendar/",
  "provas": [
-  {
-   "id": "runnb-1004924",
-   "nome": "Not The Honolulu",
-   "cidade": "Mactaquac Provincial Park, NB",
-   "regiao": "atlantic",
-   "data": "2026-12-12",
-   "dists": [
-    21.1,
-    42.2
-   ],
-   "estado": "aberta",
-   "url": "https://secure.runnb.ca/event/not-the-honolulu/1004924/",
-   "fonte": "runnb",
-   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
-  },
   {
    "id": "runnb-1004932",
    "nome": "A Very Merry Glow Run",
@@ -48,9 +33,23 @@
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   },
   {
+   "id": "runnb-1004944",
+   "nome": "New Year Predicton Run",
+   "cidade": "Miramichi, NB",
+   "regiao": "atlantic",
+   "data": "2027-01-01",
+   "dists": [
+    5.0
+   ],
+   "estado": "aberta",
+   "url": "https://secure.runnb.ca/event/new-year-predicton-run/1004944/",
+   "fonte": "runnb",
+   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
+  },
+  {
    "id": "runnb-1004925",
    "nome": "471e Demi-marathon de l'Acadie",
-   "cidade": "Tracadie-Sheila, NB",
+   "cidade": "Tracadie, NB",
    "regiao": "atlantic",
    "data": "2027-01-03",
    "dists": [
@@ -63,9 +62,23 @@
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   },
   {
-   "id": "runnb-1004926",
+   "id": "runnb-1004943",
+   "nome": "Rocky Blackmore Memorial 5k",
+   "cidade": "Miramichi, NB",
+   "regiao": "atlantic",
+   "data": "2027-01-10",
+   "dists": [
+    5.0
+   ],
+   "estado": "aberta",
+   "url": "https://secure.runnb.ca/event/rocky-blackmore-memorial-5k/1004943/",
+   "fonte": "runnb",
+   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
+  },
+  {
+   "id": "runnb-1004942",
    "nome": "472e Demi-marathon de l'Acadie",
-   "cidade": "Tracadie-Sheila, NB",
+   "cidade": "Tracadie, NB",
    "regiao": "atlantic",
    "data": "2027-02-07",
    "dists": [
@@ -73,14 +86,28 @@
     21.1
    ],
    "estado": "aberta",
-   "url": "https://secure.runnb.ca/event/472e-demi-marathon-de-lacadie/1004926/",
+   "url": "https://secure.runnb.ca/event/472e-demi-marathon-de-lacadie/1004942/",
    "fonte": "runnb",
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   },
   {
-   "id": "runnb-1004927",
+   "id": "runnb-1004945",
+   "nome": "David Morris Memorial 5k",
+   "cidade": "Miramichi, NB",
+   "regiao": "atlantic",
+   "data": "2027-02-07",
+   "dists": [
+    5.0
+   ],
+   "estado": "aberta",
+   "url": "https://secure.runnb.ca/event/david-morris-memorial-5k/1004945/",
+   "fonte": "runnb",
+   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
+  },
+  {
+   "id": "runnb-1004941",
    "nome": "473e Demi-marathon de l'Acadie",
-   "cidade": "Tracadie-Sheila, NB",
+   "cidade": "Tracadie, NB",
    "regiao": "atlantic",
    "data": "2027-03-07",
    "dists": [
@@ -88,7 +115,7 @@
     21.1
    ],
    "estado": "aberta",
-   "url": "https://secure.runnb.ca/event/473e-demi-marathon-de-lacadie/1004927/",
+   "url": "https://secure.runnb.ca/event/473e-demi-marathon-de-lacadie/1004941/",
    "fonte": "runnb",
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   },
@@ -182,6 +209,20 @@
    ],
    "estado": "aberta",
    "url": "https://secure.runnb.ca/event/10th-bay-of-fundy-international-marathon-half-marathon/1004918/",
+   "fonte": "runnb",
+   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
+  },
+  {
+   "id": "runnb-1004940",
+   "nome": "Two Bridges, One River - Canada Day Run 6.7K",
+   "cidade": "Riverfront Park, Riverview., NB",
+   "regiao": "atlantic",
+   "data": "2027-07-01",
+   "dists": [
+    6.7
+   ],
+   "estado": "aberta",
+   "url": "https://secure.runnb.ca/event/two-bridges-one-river-canada-day-run-6-7k/1004940/",
    "fonte": "runnb",
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   },
