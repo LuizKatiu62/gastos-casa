@@ -1,42 +1,10 @@
 {
- "ate": "2026-12-25",
- "de": "2026-12-19",
+ "ate": "2026-12-26",
+ "de": "2026-12-20",
  "fcMax": 163,
- "gerado": "2026-12-19T04:06:56.130Z",
+ "gerado": "2026-12-20T16:54:13.314Z",
  "limiar": "4:53",
  "sessoes": [
-  {
-   "data": "2026-12-19",
-   "foco": "facil",
-   "km": 13.3,
-   "min": 75,
-   "nome": "19/12 · Rodagem Z2 · 13.3 km total",
-   "nota": "Total porta a porta 13.3 km. Alongamentos e educativos ANTES do start, relogio parado.",
-   "passos": [
-    {
-     "fim": "time",
-     "lento": 2.3923,
-     "rapido": 2.5773,
-     "texto": "8 min subindo devagar, 6:28–6:58/km. Se chegar ofegante ao fim, foi rapido demais.",
-     "tipo": "warmup",
-     "valor": 480
-    },
-    {
-     "fim": "distance",
-     "lento": 2.7174,
-     "rapido": 2.9586,
-     "texto": "11.4 km em 5:38–6:08/km. Voce deve conseguir falar frases inteiras.",
-     "tipo": "interval",
-     "valor": 11400
-    },
-    {
-     "fim": "time",
-     "texto": "5 min de trote muito leve ate a respiracao normalizar.",
-     "tipo": "cooldown",
-     "valor": 300
-    }
-   ]
-  },
   {
    "data": "2026-12-21",
    "foco": "facil",
@@ -60,6 +28,38 @@
      "texto": "5.1 km em 5:38–6:08/km. Voce deve conseguir falar frases inteiras.",
      "tipo": "interval",
      "valor": 5100
+    },
+    {
+     "fim": "time",
+     "texto": "5 min de trote muito leve ate a respiracao normalizar.",
+     "tipo": "cooldown",
+     "valor": 300
+    }
+   ]
+  },
+  {
+   "data": "2026-12-26",
+   "foco": "facil",
+   "km": 12.5,
+   "min": 70,
+   "nome": "26/12 · Rodagem Z2 · 12.5 km total",
+   "nota": "Total porta a porta 12.5 km. Alongamentos e educativos ANTES do start, relogio parado.",
+   "passos": [
+    {
+     "fim": "time",
+     "lento": 2.3923,
+     "rapido": 2.5773,
+     "texto": "8 min subindo devagar, 6:28–6:58/km. Se chegar ofegante ao fim, foi rapido demais.",
+     "tipo": "warmup",
+     "valor": 480
+    },
+    {
+     "fim": "distance",
+     "lento": 2.7174,
+     "rapido": 2.9586,
+     "texto": "10.6 km em 5:38–6:08/km. Voce deve conseguir falar frases inteiras.",
+     "tipo": "interval",
+     "valor": 10600
     },
     {
      "fim": "time",
