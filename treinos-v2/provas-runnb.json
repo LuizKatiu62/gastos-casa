@@ -1,23 +1,9 @@
 {
  "_leia": "Gerado por sync-provas-runnb.py a partir de https://secure.runnb.ca/calendar/. Nao edite: e regravado. Para corrigir uma prova, ponha a versao certa em provas.json (a lista curada vence).",
- "atualizado": "2026-12-15",
- "geradoEm": "2026-12-15T08:44Z",
+ "atualizado": "2026-12-21",
+ "geradoEm": "2026-12-21T20:17Z",
  "fonte": "https://secure.runnb.ca/calendar/",
  "provas": [
-  {
-   "id": "runnb-1004932",
-   "nome": "A Very Merry Glow Run",
-   "cidade": "Fredericton, NB",
-   "regiao": "atlantic",
-   "data": "2026-12-15",
-   "dists": [
-    5.0
-   ],
-   "estado": "aberta",
-   "url": "https://secure.runnb.ca/event/a-very-merry-glow-run/1004932/",
-   "fonte": "runnb",
-   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
-  },
   {
    "id": "runnb-1004930",
    "nome": "The Resolution Run (5km) - Zero XQZ (free entry)",
@@ -227,6 +213,21 @@
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   },
   {
+   "id": "runnb-1004946",
+   "nome": "Grand Falls Potato Festival Run",
+   "cidade": "Grand Falls, NB",
+   "regiao": "atlantic",
+   "data": "2027-07-04",
+   "dists": [
+    5.0,
+    10.0
+   ],
+   "estado": "aberta",
+   "url": "https://secure.runnb.ca/event/grand-falls-potato-festival-run/1004946/",
+   "fonte": "runnb",
+   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
+  },
+  {
    "id": "runnb-1004938",
    "nome": "Shediac Lobster Festival: Claw Run / La course des pinces",
    "cidade": "Shediac, NB",
@@ -289,6 +290,22 @@
    ],
    "estado": "aberta",
    "url": "https://secure.runnb.ca/event/course-caraquet-trail-running/1004937/",
+   "fonte": "runnb",
+   "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
+  },
+  {
+   "id": "runnb-1004947",
+   "nome": "Fredericton Fall Classic",
+   "cidade": "Fredericton, NB",
+   "regiao": "atlantic",
+   "data": "2027-09-26",
+   "dists": [
+    5.0,
+    10.0,
+    21.1
+   ],
+   "estado": "aberta",
+   "url": "https://secure.runnb.ca/event/fredericton-fall-classic/1004947/",
    "fonte": "runnb",
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   }
