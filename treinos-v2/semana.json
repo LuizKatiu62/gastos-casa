@@ -1,9 +1,9 @@
 {
- "ate": "2026-12-26",
- "de": "2026-12-20",
+ "ate": "2026-12-27",
+ "de": "2026-12-21",
  "fcMax": 163,
- "gerado": "2026-12-20T16:54:13.314Z",
- "limiar": "4:53",
+ "gerado": "2026-12-21T23:28:18.212Z",
+ "limiar": "4:51",
  "sessoes": [
   {
    "data": "2026-12-21",
@@ -15,17 +15,17 @@
    "passos": [
     {
      "fim": "time",
-     "lento": 2.3923,
-     "rapido": 2.5773,
-     "texto": "8 min subindo devagar, 6:28–6:58/km. Se chegar ofegante ao fim, foi rapido demais.",
+     "lento": 2.4038,
+     "rapido": 2.5907,
+     "texto": "8 min subindo devagar, 6:26–6:56/km. Se chegar ofegante ao fim, foi rapido demais.",
      "tipo": "warmup",
      "valor": 480
     },
     {
      "fim": "distance",
-     "lento": 2.7174,
-     "rapido": 2.9586,
-     "texto": "5.1 km em 5:38–6:08/km. Voce deve conseguir falar frases inteiras.",
+     "lento": 2.7322,
+     "rapido": 2.9762,
+     "texto": "5.1 km em 5:36–6:06/km. Voce deve conseguir falar frases inteiras.",
      "tipo": "interval",
      "valor": 5100
     },
@@ -47,17 +47,17 @@
    "passos": [
     {
      "fim": "time",
-     "lento": 2.3923,
-     "rapido": 2.5773,
-     "texto": "8 min subindo devagar, 6:28–6:58/km. Se chegar ofegante ao fim, foi rapido demais.",
+     "lento": 2.4038,
+     "rapido": 2.5907,
+     "texto": "8 min subindo devagar, 6:26–6:56/km. Se chegar ofegante ao fim, foi rapido demais.",
      "tipo": "warmup",
      "valor": 480
     },
     {
      "fim": "distance",
-     "lento": 2.7174,
-     "rapido": 2.9586,
-     "texto": "10.6 km em 5:38–6:08/km. Voce deve conseguir falar frases inteiras.",
+     "lento": 2.7322,
+     "rapido": 2.9762,
+     "texto": "10.6 km em 5:36–6:06/km. Voce deve conseguir falar frases inteiras.",
      "tipo": "interval",
      "valor": 10600
     },
@@ -75,17 +75,17 @@
   "faci": {
    "fc": "111–124",
    "n": "Rodagem fácil",
-   "pace": "5:38–6:08"
+   "pace": "5:36–6:06"
   },
   "lim": {
    "fc": "140–148",
    "n": "Limiar",
-   "pace": "4:45–5:05"
+   "pace": "4:43–5:03"
   },
   "long": {
    "fc": "114–130",
    "n": "Longo",
-   "pace": "5:28–5:58"
+   "pace": "5:26–5:56"
   },
   "mp": {
    "fc": "130–140",
@@ -95,7 +95,7 @@
   "rec": {
    "fc": "98–111",
    "n": "Recuperação",
-   "pace": "6:28–6:58"
+   "pace": "6:26–6:56"
   },
   "vo2": {
    "fc": "148–158",
