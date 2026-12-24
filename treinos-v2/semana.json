@@ -1,42 +1,10 @@
 {
- "ate": "2026-12-27",
- "de": "2026-12-21",
+ "ate": "2026-12-30",
+ "de": "2026-12-24",
  "fcMax": 163,
- "gerado": "2026-12-21T23:28:18.212Z",
+ "gerado": "2026-12-24T16:29:46.694Z",
  "limiar": "4:51",
  "sessoes": [
-  {
-   "data": "2026-12-21",
-   "foco": "facil",
-   "km": 7,
-   "min": 45,
-   "nome": "21/12 · Rodagem leve 45' · 7.0 km total",
-   "nota": "Total porta a porta 7.0 km. Alongamentos e educativos ANTES do start, relogio parado.",
-   "passos": [
-    {
-     "fim": "time",
-     "lento": 2.4038,
-     "rapido": 2.5907,
-     "texto": "8 min subindo devagar, 6:26–6:56/km. Se chegar ofegante ao fim, foi rapido demais.",
-     "tipo": "warmup",
-     "valor": 480
-    },
-    {
-     "fim": "distance",
-     "lento": 2.7322,
-     "rapido": 2.9762,
-     "texto": "5.1 km em 5:36–6:06/km. Voce deve conseguir falar frases inteiras.",
-     "tipo": "interval",
-     "valor": 5100
-    },
-    {
-     "fim": "time",
-     "texto": "5 min de trote muito leve ate a respiracao normalizar.",
-     "tipo": "cooldown",
-     "valor": 300
-    }
-   ]
-  },
   {
    "data": "2026-12-26",
    "foco": "facil",
@@ -60,6 +28,70 @@
      "texto": "10.6 km em 5:36–6:06/km. Voce deve conseguir falar frases inteiras.",
      "tipo": "interval",
      "valor": 10600
+    },
+    {
+     "fim": "time",
+     "texto": "5 min de trote muito leve ate a respiracao normalizar.",
+     "tipo": "cooldown",
+     "valor": 300
+    }
+   ]
+  },
+  {
+   "data": "2026-12-28",
+   "foco": "facil",
+   "km": 7.8,
+   "min": 45,
+   "nome": "28/12 · Rodagem + Ativação · 7.8 km total",
+   "nota": "Total porta a porta 7.8 km. Alongamentos e educativos ANTES do start, relogio parado.",
+   "passos": [
+    {
+     "fim": "time",
+     "lento": 2.4038,
+     "rapido": 2.5907,
+     "texto": "8 min subindo devagar, 6:26–6:56/km. Se chegar ofegante ao fim, foi rapido demais.",
+     "tipo": "warmup",
+     "valor": 480
+    },
+    {
+     "fim": "distance",
+     "lento": 2.7322,
+     "rapido": 2.9762,
+     "texto": "5.9 km em 5:36–6:06/km. Voce deve conseguir falar frases inteiras.",
+     "tipo": "interval",
+     "valor": 5900
+    },
+    {
+     "fim": "time",
+     "texto": "5 min de trote muito leve ate a respiracao normalizar.",
+     "tipo": "cooldown",
+     "valor": 300
+    }
+   ]
+  },
+  {
+   "data": "2026-12-30",
+   "foco": "facil",
+   "km": 5.7,
+   "min": 35,
+   "nome": "30/12 · Soltinho 35' · 5.7 km total",
+   "nota": "Total porta a porta 5.7 km. Alongamentos e educativos ANTES do start, relogio parado.",
+   "passos": [
+    {
+     "fim": "time",
+     "lento": 2.4038,
+     "rapido": 2.5907,
+     "texto": "8 min subindo devagar, 6:26–6:56/km. Se chegar ofegante ao fim, foi rapido demais.",
+     "tipo": "warmup",
+     "valor": 480
+    },
+    {
+     "fim": "distance",
+     "lento": 2.7322,
+     "rapido": 2.9762,
+     "texto": "3.8 km em 5:36–6:06/km. Voce deve conseguir falar frases inteiras.",
+     "tipo": "interval",
+     "valor": 3800
     },
     {
      "fim": "time",
