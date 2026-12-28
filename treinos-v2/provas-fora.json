@@ -1,7 +1,7 @@
 {
  "_leia": "Gerado por sync-provas-fora.py. Nao edite: e regravado toda semana. Para corrigir uma prova, ponha a versao certa em provas.json (a lista curada vence).",
- "atualizado": "2026-12-21",
- "geradoEm": "2026-12-21T20:19Z",
+ "atualizado": "2026-12-28",
+ "geradoEm": "2026-12-28T21:35Z",
  "avisos": [],
  "provas": [
   {
@@ -17,8 +17,8 @@
    "estado": "confira",
    "url": "https://www.baa.org/races/boston-marathon",
    "fonte": "alvo",
-   "lidoEm": "2026-12-21",
-   "nota": "Data lida no site oficial em 21/12/2026."
+   "lidoEm": "2026-12-28",
+   "nota": "Data lida no site oficial em 28/12/2026."
   },
   {
    "id": "alvo-nyc-2027",
@@ -33,8 +33,8 @@
    "estado": "confira",
    "url": "https://www.nyrr.org/tcsnycmarathon",
    "fonte": "alvo",
-   "lidoEm": "2026-12-21",
-   "nota": "Data lida no site oficial em 21/12/2026."
+   "lidoEm": "2026-12-28",
+   "nota": "Data lida no site oficial em 28/12/2026."
   },
   {
    "id": "alvo-phila-2027",
@@ -51,8 +51,8 @@
    "estado": "confira",
    "url": "https://www.philadelphiamarathon.com",
    "fonte": "alvo",
-   "lidoEm": "2026-12-21",
-   "nota": "Data lida no site oficial em 21/12/2026."
+   "lidoEm": "2026-12-28",
+   "nota": "Data lida no site oficial em 28/12/2026."
   },
   {
    "id": "alvo-chicago-2027",
@@ -67,8 +67,8 @@
    "estado": "confira",
    "url": "https://www.chicagomarathon.com",
    "fonte": "alvo",
-   "lidoEm": "2026-12-21",
-   "nota": "Data lida no site oficial em 21/12/2026."
+   "lidoEm": "2026-12-28",
+   "nota": "Data lida no site oficial em 28/12/2026."
   },
   {
    "id": "alvo-ottawa-2027",
@@ -87,8 +87,8 @@
    "estado": "aberta",
    "url": "https://www.runottawa.ca",
    "fonte": "alvo",
-   "lidoEm": "2026-12-21",
-   "nota": "Data lida no site oficial em 21/12/2026."
+   "lidoEm": "2026-12-28",
+   "nota": "Data lida no site oficial em 28/12/2026."
   },
   {
    "id": "alvo-toronto-2027",
@@ -105,8 +105,8 @@
    "estado": "aberta",
    "url": "https://www.torontowaterfrontmarathon.com",
    "fonte": "alvo",
-   "lidoEm": "2026-12-21",
-   "nota": "Data lida no site oficial em 21/12/2026."
+   "lidoEm": "2026-12-28",
+   "nota": "Data lida no site oficial em 28/12/2026."
   },
   {
    "id": "alvo-montreal-2027",
@@ -124,8 +124,8 @@
    "estado": "aberta",
    "url": "https://mtlmarathon.com",
    "fonte": "alvo",
-   "lidoEm": "2026-12-21",
-   "nota": "Data lida no site oficial em 21/12/2026."
+   "lidoEm": "2026-12-28",
+   "nota": "Data lida no site oficial em 28/12/2026."
   },
   {
    "id": "alvo-quebec-2027",
@@ -143,8 +143,8 @@
    "estado": "aberta",
    "url": "https://www.jecoursqc.com/en/beneva-quebec-city-marathon-presented-by-montellier/",
    "fonte": "alvo",
-   "lidoEm": "2026-12-21",
-   "nota": "Data lida no site oficial em 21/12/2026."
+   "lidoEm": "2026-12-28",
+   "nota": "Data lida no site oficial em 28/12/2026."
   },
   {
    "id": "rl-limestone-race-weekend-2027",
@@ -171,14 +171,12 @@
    "data": "2027-04-24",
    "dists": [
     5.0,
-    10.0,
-    21.1,
     42.2
    ],
    "estado": "confira",
    "url": "https://running.life/en/event/st-lawrence-marathon",
    "fonte": "agregador",
-   "nota": "A waterfront marathon in Cornwall, Ontario, with distances of 42.2 km, 21.1 km, 10 km and 5 km along the St. Lawrence River. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "The St. Lawrence Marathon in Cornwall on April 24, 2027 offers four riverfront distances from 5K to a certified Boston qualifier marathon. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-beneva-mississauga-marathon-2027",
@@ -187,15 +185,12 @@
    "regiao": "ontario",
    "data": "2027-04-25",
    "dists": [
-    5.0,
-    10.0,
-    21.1,
     42.2
    ],
    "estado": "confira",
    "url": "https://running.life/en/event/beneva-mississauga-marathon",
    "fonte": "agregador",
-   "nota": "A multi race weekend across Mississauga featuring marathon, half marathon, 10K, 5K and youth events with kit pick up at Mississauga Civic Centre and race day se.. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "The Beneva Mississauga Marathon on April 25 2027 offers several distances across Mississauga with a certified marathon course and a spectator village at Celebra.. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-georgina-spring-fling-2027",
@@ -212,7 +207,24 @@
    "estado": "confira",
    "url": "https://running.life/en/event/georgina-spring-fling",
    "fonte": "agregador",
-   "nota": "Certified flat course in Georgina on Lake Simcoe with marathon, half marathon, 10 km and 5 km on May 2, 2027. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "A flat certified marathon, half marathon, 10 km and 5 km along Lake Simcoe in Jacksons Point on May 2, 2027, with aid stations, pace bunnies and finisher medals.. (Lista do running.life — confira data e inscrição no site oficial.)"
+  },
+  {
+   "id": "rl-toronto-marathon-2027",
+   "nome": "Toronto Marathon",
+   "cidade": "Toronto, ON",
+   "regiao": "ontario",
+   "data": "2027-05-02",
+   "dists": [
+    5.0,
+    10.0,
+    21.1,
+    42.2
+   ],
+   "estado": "confira",
+   "url": "https://running.life/en/event/toronto-marathon",
+   "fonte": "agregador",
+   "nota": "Toronto Marathon on May 2, 2027 offers marathon, half marathon, 10K and 5K run or walk, finishing near Exhibition Place. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-tamarack-ottawa-race-weekend-2027",
@@ -230,7 +242,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/tamarack-ottawa-race-weekend",
    "fonte": "agregador",
-   "nota": "A two day race weekend in Ottawa with marathon half marathon 10K 5K 2K and Kids Marathon events on May 29 and 30 2027. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "Tamarack Ottawa Race Weekend in Ottawa on May 29 and 30 with marathon half marathon 10K 5K 2K and Kids Marathon events for runners and walkers. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-pelee-island-half-marathon-2027",
@@ -260,7 +272,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/forest-city-road-races",
    "fonte": "agregador",
-   "nota": "The 45th Forest City Road Races return to Victoria Park in London, Ontario on June 6, 2027, with a half marathon, 10K, 5K and kids fun run. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "The 45th Canada Life Forest City Road Races in London offer a half marathon, 10K, 5K and kids run in support of the Thames Valley Children’s Centre. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-waterfront-run-barrie-2027",
@@ -269,12 +281,14 @@
    "regiao": "ontario",
    "data": "2027-06-06",
    "dists": [
+    5.0,
+    10.0,
     21.1
    ],
    "estado": "confira",
    "url": "https://running.life/en/event/waterfront-run-barrie",
    "fonte": "agregador",
-   "nota": "Honda Waterfront Run in Barrie offers a half marathon and shorter distances at Heritage Park on June 6 2027, with medals and post race food included. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "The Honda Waterfront Run in Barrie offers a half marathon, 10K, 5K and kids fun run on June 6, 2027, with fundraising for the Royal Victoria Regional Health Cen.. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-buttertart-trot-2027",
@@ -326,8 +340,8 @@
   },
   {
    "id": "rl-the-whiskey-run-toronto-2027",
-   "nome": "The Whiskey Run - Toronto",
-   "cidade": "Burlington, ON",
+   "nome": "The Whiskey Run - Hamilton/Toronto",
+   "cidade": "Hamilton, ON",
    "regiao": "ontario",
    "data": "2027-06-27",
    "dists": [
@@ -338,7 +352,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/the-whiskey-run-toronto",
    "fonte": "agregador",
-   "nota": "A half marathon, 10K and 5K at Confederation Beach Park in Hamilton on June 27, 2027, with finisher medals and whiskey tastings for runners aged 21 and over. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "Demi marathon, 10 km et 5 km au parc Confederation Beach à Hamilton le 27 juin 2027, avec médaille de finisher et dégustations de whiskey réservées aux 21 ans e.. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-caffeine-run-london-2027",
@@ -402,7 +416,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/windsor-waterfront-half-marathon",
    "fonte": "agregador",
-   "nota": "A half marathon and 5K on a timed, certified out and back course along Riverside Drive in Windsor, with views of the Detroit skyline. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "A half marathon and 5 km in Windsor on September 12, 2027, along Riverside Drive with views of the Detroit skyline. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-sun-life-saint-jean-sur-richelieu-half-marathon-2027",
@@ -464,20 +478,6 @@
    "url": "https://running.life/en/event/demi-marathon-de-levis",
    "fonte": "agregador",
    "nota": "Certified 21.1, 10, 5 and 2 km races on the south shore with river views along the Parcours des Anses and a finish at Juvénat Notre-Dame de Saint-Romuald. (Lista do running.life — confira data e inscrição no site oficial.)"
-  },
-  {
-   "id": "rl-a-vos-marques-sainte-julie-2027",
-   "nome": "À vos Marques Sainte-Julie",
-   "cidade": "Sainte-Julie, QC",
-   "regiao": "quebec",
-   "data": "2027-05-01",
-   "dists": [
-    21.1
-   ],
-   "estado": "confira",
-   "url": "https://running.life/en/event/a-vos-marques-sainte-julie",
-   "fonte": "agregador",
-   "nota": "À vos Marques Sainte-Julie offers distances from 1 km to 21.1 km in Sainte-Julie on 1 May 2027, with chip timing, water points and courses mainly on cycle paths.. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-ile-perrot-marathon-2027",
@@ -590,7 +590,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/marathon-de-longueuil",
    "fonte": "agregador",
-   "nota": "Multiple urban race distances in Longueuil on 23 May 2027 with chip timing, live Sportstats tracking, post race meal and accessibility options. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "A running event in Longueuil on May 23 2027 with distances from 1 km to 42.2 km on an urban course. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-course-des-pompiers-de-laval-2027",
@@ -635,7 +635,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/classique-estivale-quebec",
    "fonte": "agregador",
-   "nota": "A summer half marathon and shorter races at Village Vacances Valcartier on 12 June 2027, with an optional day at the site after the finish line. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "A summer running event at Village Vacances Valcartier with distances from 1 km to the half marathon and optional park access for the day. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-course-du-festival-sportif-de-sainte-marie-2027",
@@ -645,14 +645,12 @@
    "data": "2027-06-12",
    "dists": [
     2.0,
-    6.0,
-    10.0,
     21.1
    ],
    "estado": "confira",
    "url": "https://running.life/en/event/course-du-festival-sportif-de-sainte-marie",
    "fonte": "agregador",
-   "nota": "Multiple road routes in Sainte-Marie on 12 June 2027: 2 km, 6 km, 10 km and a 21.1 km half-marathon with timing, aid stations and race services. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "Run in Sainte Marie on June 12 2027 with choices from 2 km to 21.1 km through the park and along the Chaudière River. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-tour-du-lac-brome-2027",
@@ -725,7 +723,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/demi-marathon-du-lac-temiscouata",
    "fonte": "agregador",
-   "nota": "Out-and-back race along Lac Témiscouata offering 2, 5, 10 and 22 km on mostly compacted-gravel terrain with multiple aid stations and low elevation change. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "Run or walk 2, 5, 10 or 22 km along Lake Témiscouata on June 27, 2027, on a mostly gravel out and back course with low elevation. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-marathon-de-magog-estival-2027",
@@ -759,32 +757,51 @@
    "nota": "La Course de l'Expo returns to Saint-Anselme on 4 July 2027 with distances of up to 21.1 km during the Expo BBQ weekend. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
+   "id": "rl-marathon-nightlight-de-sherbrooke-2027",
+   "nome": "Marathon Nightlight de Sherbrooke",
+   "cidade": "Sherbrooke, QC",
+   "regiao": "quebec",
+   "data": "2027-07-31",
+   "dists": [
+    3.5,
+    42.2
+   ],
+   "estado": "confira",
+   "url": "https://running.life/en/event/marathon-nightlight-de-sherbrooke",
+   "fonte": "agregador",
+   "nota": "A night road running event in summer around Lac des Nations in Sherbrooke with loop courses and distances from 3.5 km to 42 km. (Lista do running.life — confira data e inscrição no site oficial.)"
+  },
+  {
    "id": "rl-demi-marathon-mont-tremblant-2027",
    "nome": "Demi-Marathon Mont-Tremblant",
    "cidade": "Mont-Tremblant, QC",
    "regiao": "quebec",
    "data": "2027-08-08",
    "dists": [
+    5.0,
+    10.0,
     21.1
    ],
    "estado": "confira",
    "url": "https://running.life/en/event/demi-marathon-mont-tremblant",
    "fonte": "agregador",
-   "nota": "A half marathon and shorter races at Mont Tremblant on 8 August 2027, with timed courses, medals for all finishers and family team options. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "A timed running event at Mont Tremblant on 8 August 2027 with distances of 21.1 km, 10 km, 5 km and 1 km for children. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-sun-life-demi-marathon-des-vignobles-2027",
-   "nome": "Sun Life Demi-Marathon des Vignobles",
+   "nome": "Demi-Marathon des Vignobles",
    "cidade": "Saint-Paul-d'Abbotsford, QC",
    "regiao": "quebec",
    "data": "2027-08-08",
    "dists": [
+    5.0,
+    10.0,
     21.1
    ],
    "estado": "confira",
    "url": "https://running.life/en/event/sun-life-demi-marathon-des-vignobles",
    "fonte": "agregador",
-   "nota": "Half marathon and shorter races in Saint Paul d'Abbotsford on 8 August 2027 with chip timing, wine tasting and fundraising for SLA Québec. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "Running event in Saint Paul d Abbotsford on 8 August 2027 with 21.1 km, 10 km, 5 km and 1 km distances around Mont Yamaska. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-demi-marathon-de-la-voie-verte-2027",
@@ -793,16 +810,18 @@
    "regiao": "quebec",
    "data": "2027-08-22",
    "dists": [
+    5.0,
+    18.0,
     21.1
    ],
    "estado": "confira",
    "url": "https://running.life/en/event/demi-marathon-de-la-voie-verte",
    "fonte": "agregador",
-   "nota": "Half marathon and shorter races run along the Chelsea Greenway in Chelsea QC, with fundraising for Maison Libère-Elles and local sponsors supporting the event. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "A half marathon in Chelsea, Québec on 22 August 2027, with 5km and 1km options and 18km on the Chelsea Greenway. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-brossard-sun-life-half-marathon-2027",
-   "nome": "Demi-Marathon Sun Life de Brossard",
+   "nome": "Demi-Marathon de Brossard",
    "cidade": "Brossard, QC",
    "regiao": "quebec",
    "data": "2027-08-22",
@@ -814,21 +833,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/brossard-sun-life-half-marathon",
    "fonte": "agregador",
-   "nota": "Sun Life Brossard half marathon on 22 August 2027 offers 21.1 km, 10 km, 5 km and 1 km races with chip timing and fundraising for Fondation Jean Lapointe. (Lista do running.life — confira data e inscrição no site oficial.)"
-  },
-  {
-   "id": "rl-defi-de-la-tortue-2027",
-   "nome": "Défi de la Tortue",
-   "cidade": "Shawinigan, QC",
-   "regiao": "quebec",
-   "data": "2027-08-28",
-   "dists": [
-    42.2
-   ],
-   "estado": "confira",
-   "url": "https://running.life/en/event/defi-de-la-tortue",
-   "fonte": "agregador",
-   "nota": "Endurance walking and running event in Shawinigan with 2h, 6h, 12h and marathon formats, team or solo, fundraising for local charities. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "A half marathon in Brossard on 22 August 2027 with 10 km, 5 km and 1 km options on flat courses along the St. Lawrence River. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-la-metro-alma-2027",
@@ -859,6 +864,20 @@
    "nota": "The 14th Demi Marathon de Thetford takes place on 29 August 2027 in Thetford Mines, with proceeds supporting local organizations. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
+   "id": "rl-le-defi-lac-aylmer-2027",
+   "nome": "Le Défi Lac Aylmer",
+   "cidade": "Beaulac-Garthby, QC",
+   "regiao": "quebec",
+   "data": "2027-09-05",
+   "dists": [
+    42.2
+   ],
+   "estado": "confira",
+   "url": "https://running.life/en/event/le-defi-lac-aylmer",
+   "fonte": "agregador",
+   "nota": "Le Défi Lac Aylmer takes place on 5 September 2027 in Beaulac Garthby and offers running, walking and cycling distances around Lake Aylmer, including a 42.2 km.. (Lista do running.life — confira data e inscrição no site oficial.)"
+  },
+  {
    "id": "rl-demi-marathon-de-blainville-2027",
    "nome": "Demi-Marathon de Blainville",
    "cidade": "Blainville, QC",
@@ -870,7 +889,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/demi-marathon-de-blainville",
    "fonte": "agregador",
-   "nota": "The Demi Marathon de Blainville returns on September 12 2027 at Parc Équestre with distances from 1 km to 21.1 km. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "The Demi Marathon de Blainville in Blainville offers distances from 1 km to 21.1 km with chip timing, water points, first aid and a participation medal. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-bougebouge-verdun-marathon-2027",
@@ -879,14 +898,12 @@
    "regiao": "quebec",
    "data": "2027-09-12",
    "dists": [
-    5.0,
-    21.1,
     42.2
    ],
    "estado": "confira",
    "url": "https://running.life/en/event/bougebouge-verdun-marathon",
    "fonte": "agregador",
-   "nota": "A multi distance running event in Verdun on 12 September 2027 with certified 5 km to marathon courses and lap based marathon and half marathon options. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "BougeBouge Verdun on September 12 2027 offers distances from 1 km to 42.2 km on a riverside loop in Verdun, Quebec. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-marathon-beneva-de-montreal-2027",
@@ -900,7 +917,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/marathon-beneva-de-montreal",
    "fonte": "agregador",
-   "nota": "The Marathon de Montréal will take place in Montreal from Friday 17 September 2027 to Sunday 19 September 2027. You can run between 5 and 42 kilometers. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "Run through Montreal in the Marathon Beneva de Montréal, with distances from the Mile to the full marathon and a weekend of events around the city. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-demi-marathon-opti-jeunesse-de-farnham-2027",
@@ -960,7 +977,7 @@
    "estado": "confira",
    "url": "https://running.life/en/event/marathon-du-ptit-train-du-nord",
    "fonte": "agregador",
-   "nota": "A linear downhill marathon and half marathon in the Laurentian forest from Val David to Saint Jérôme on 2 and 3 October 2027. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "A point to point marathon and half marathon through Laurentian forest from Val David to Saint Jérôme on 2 and 3 October 2027. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-granby-marathon-2027",
@@ -1048,6 +1065,20 @@
    "nota": "St Côme en Action on 16 October 2027 in Saint Côme Linière offers walks and timed races from 2.5 km to 21.1 km with race timing and participant kits. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
+   "id": "rl-tour-du-lac-beauport-2027",
+   "nome": "Tour du Lac-Beauport",
+   "cidade": "La Jacques-Cartier Regional County Municipality, QC",
+   "regiao": "quebec",
+   "data": "2027-10-17",
+   "dists": [
+    21.1
+   ],
+   "estado": "confira",
+   "url": "https://running.life/en/event/tour-du-lac-beauport",
+   "fonte": "agregador",
+   "nota": "Run around Lake Beauport in autumn on hilly routes from 1 km to 21.1 km, with a post race snack at Entourage sur le Lac. (Lista do running.life — confira data e inscrição no site oficial.)"
+  },
+  {
    "id": "rl-demi-marathon-de-longueuil-2027",
    "nome": "Demi-Marathon de Longueuil",
    "cidade": "Longueuil, QC",
@@ -1096,17 +1127,14 @@
    "nome": "BougeBouge Pointe-de-l'Île - Marathon d'Halloween",
    "cidade": "Montréal, QC",
    "regiao": "quebec",
-   "data": "2027-10-31",
+   "data": "2027-10-24",
    "dists": [
-    5.0,
-    10.0,
-    21.1,
     42.2
    ],
    "estado": "confira",
    "url": "https://running.life/en/event/bougebouge-pointe-de-lile-marathon-dhalloween",
    "fonte": "agregador",
-   "nota": "Halloween-themed races on 31 October at Parc Saint-Joseph with distances from 1 km to marathon, certified 5 km, 10 km and half marathon. (Lista do running.life — confira data e inscrição no site oficial.)"
+   "nota": "A Halloween themed race in Montreal with distances from 1 km to 42.2 km along the waterfront at Parc Saint-Joseph. (Lista do running.life — confira data e inscrição no site oficial.)"
   },
   {
    "id": "rl-marathon-de-louest-de-lile-de-montreal-2027",

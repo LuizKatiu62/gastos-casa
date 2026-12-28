@@ -1,7 +1,7 @@
 {
  "_leia": "Gerado por sync-provas-runnb.py a partir de https://secure.runnb.ca/calendar/. Nao edite: e regravado. Para corrigir uma prova, ponha a versao certa em provas.json (a lista curada vence).",
- "atualizado": "2026-12-21",
- "geradoEm": "2026-12-21T20:17Z",
+ "atualizado": "2026-12-28",
+ "geradoEm": "2026-12-28T21:33Z",
  "fonte": "https://secure.runnb.ca/calendar/",
  "provas": [
   {
@@ -244,7 +244,7 @@
   },
   {
    "id": "runnb-1004939",
-   "nome": "Scollop Festival x Ignite Volleyball Club 5K-10K Fundraiser Race",
+   "nome": "Scallop Festival x Ignite Volleyball Club 5K-10K Fundraiser Race",
    "cidade": "Richibucto, NB, NB",
    "regiao": "atlantic",
    "data": "2027-07-17",
@@ -254,7 +254,7 @@
     10.0
    ],
    "estado": "aberta",
-   "url": "https://secure.runnb.ca/event/scollop-festival-x-ignite-volleyball-club-5k-10k-fundraiser-race/1004939/",
+   "url": "https://secure.runnb.ca/event/scallop-festival-x-ignite-volleyball-club-5k-10k-fundraiser-race/1004939/",
    "fonte": "runnb",
    "nota": "Do calendário oficial da RunNB. Confirme data e inscrição no site antes de pagar."
   },
