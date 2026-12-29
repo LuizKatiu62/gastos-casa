@@ -609,51 +609,6 @@
   }
  },
  "cargas": {
-  "Bicep Curl (Dumbbell)": {
-   "nome": "Bicep Curl (Dumbbell)",
-   "primeiro": 6.8038936415345965,
-   "primeiroEm": "2026-10-05",
-   "atual": 6.8038936415345965,
-   "atualEm": "2026-10-05",
-   "series": "3×12",
-   "ganho": 0.0
-  },
-  "Preacher Curl (Dumbbell)": {
-   "nome": "Preacher Curl (Dumbbell)",
-   "primeiro": 6.8038936415345965,
-   "primeiroEm": "2026-10-05",
-   "atual": 6.8038936415345965,
-   "atualEm": "2026-10-05",
-   "series": "3×10",
-   "ganho": 0.0
-  },
-  "Concentration Curl": {
-   "nome": "Concentration Curl",
-   "primeiro": 6.8038936415345965,
-   "primeiroEm": "2026-10-05",
-   "atual": 6.8038936415345965,
-   "atualEm": "2026-10-05",
-   "series": "3×10",
-   "ganho": 0.0
-  },
-  "Skullcrusher (Dumbbell)": {
-   "nome": "Skullcrusher (Dumbbell)",
-   "primeiro": 4.762725549074217,
-   "primeiroEm": "2026-10-05",
-   "atual": 4.762725549074217,
-   "atualEm": "2026-10-05",
-   "series": "2×12",
-   "ganho": 0.0
-  },
-  "Single Arm Tricep Extension (Dumbbell)": {
-   "nome": "Single Arm Tricep Extension (Dumbbell)",
-   "primeiro": 4.535929094356398,
-   "primeiroEm": "2026-10-05",
-   "atual": 4.535929094356398,
-   "atualEm": "2026-10-05",
-   "series": "2×10",
-   "ganho": 0.0
-  },
   "Goblet Squat": {
    "nome": "Goblet Squat",
    "primeiro": 9.071858188712795,
@@ -683,11 +638,6 @@
   }
  },
  "historico": {
-  "2026-W41": {
-   "semana": "2026-W41",
-   "kg": 878,
-   "sessoes": 1
-  },
   "2026-W43": {
    "semana": "2026-W43",
    "kg": 1873,
@@ -915,9 +865,9 @@
   }
  ],
  "meta": {
-  "ultimaSync": "2026-12-28T19:14:21",
+  "ultimaSync": "2026-12-29T02:28:31",
   "totalRotinas": 20,
-  "totalTreinos": 2,
+  "totalTreinos": 1,
   "semanas": 12,
   "semanasSessoes": 26
  }
