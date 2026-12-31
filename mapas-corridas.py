@@ -50,6 +50,19 @@ def velocidade(det, n=120):
     return [round(sum(x) / len(x), 2) for x in b if x]
 
 
+def cifrar(texto, chave="mapas-chave-publica.pem", destino="mapas-2026.enc"):
+    """So quem tem a chave privada (fora do repositorio) consegue abrir."""
+    import base64
+    from cryptography.fernet import Fernet
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import padding
+    pub = serialization.load_pem_public_key(open(chave, "rb").read())
+    k = Fernet.generate_key()
+    oaep = padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
+    with open(destino, "w") as f:
+        json.dump({"k": base64.b64encode(pub.encrypt(k, oaep)).decode(), "d": Fernet(k).encrypt(texto).decode()}, f)
+
+
 def main():
     from garmin_sessao import ErroSessao, abrir
     try:
@@ -82,8 +95,7 @@ def main():
         sem += not r.get("mapa")
         saida.append(r)
         time.sleep(0.6)
-    with open("mapas-2026.json", "w") as f:
-        json.dump(saida, f, separators=(",", ":"))
+    cifrar(json.dumps(saida, separators=(",", ":")).encode())
     print(f"{len(saida)} corridas: {com} com mapa, {sem} sem mapa, {falhas} falharam")
 
 
