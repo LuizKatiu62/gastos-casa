@@ -30,12 +30,13 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar dependências
-        run: pip install garminconnect
+        run: pip install garminconnect==0.3.2 cryptography
 
       - name: Rodar sync Garmin → Firebase
         run: python sync-garmin-auto.py
         env:
           GARMIN_PASSWORD:   ${{ secrets.GARMIN_PASSWORD }}
+          GARMIN_TOKENS:     ${{ secrets.GARMIN_TOKENS }}
           # entram no lugar da conta anônima do Firebase
           FIREBASE_EMAIL:    ${{ secrets.FIREBASE_EMAIL }}
           FIREBASE_PASSWORD: ${{ secrets.FIREBASE_PASSWORD }}

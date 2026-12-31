@@ -43,12 +43,13 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar dependências
-        run: pip install garminconnect
+        run: pip install garminconnect==0.3.2 cryptography
 
       - name: Academia ativada no app → treino de força no Garmin
         run: python sync-hevy-garmin.py
         env:
           GARMIN_PASSWORD:   ${{ secrets.GARMIN_PASSWORD }}
+          GARMIN_TOKENS:     ${{ secrets.GARMIN_TOKENS }}
           FIREBASE_EMAIL:    ${{ secrets.FIREBASE_EMAIL }}
           FIREBASE_PASSWORD: ${{ secrets.FIREBASE_PASSWORD }}
           MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || 'enviar' }}

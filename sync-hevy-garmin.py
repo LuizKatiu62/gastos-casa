@@ -383,15 +383,12 @@ def chamar(g, metodo, path, payload=None):
 
 def login_garmin():
     try:
-        from garminconnect import Garmin
+        import garminconnect  # noqa: F401
     except ImportError:
         parar("Falta o pacote garminconnect (pip install garminconnect).")
-    senha = os.environ.get("GARMIN_PASSWORD", "")
-    if not senha:
-        parar("Falta o secret GARMIN_PASSWORD.")
+    import garmin_sessao
     try:
-        api = Garmin(GARMIN_EMAIL, senha)
-        api.login()
+        api = garmin_sessao.abrir(GARMIN_EMAIL, log)
     except Exception as e:
         parar(f"Login no Garmin falhou: {e}")
     for nome in ("garth", "client"):

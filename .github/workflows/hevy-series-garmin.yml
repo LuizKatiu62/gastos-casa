@@ -46,13 +46,16 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar dependências
-        run: pip install garminconnect
+        run: pip install garminconnect==0.3.2 cryptography
 
       - name: Séries do Hevy → atividade de força do Garmin
         run: python sync-hevy-series-garmin.py
         env:
           HEVY_API_KEY:    ${{ secrets.HEVY_API_KEY }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          GARMIN_TOKENS:   ${{ secrets.GARMIN_TOKENS }}
+          FIREBASE_EMAIL:    ${{ secrets.FIREBASE_EMAIL }}
+          FIREBASE_PASSWORD: ${{ secrets.FIREBASE_PASSWORD }}
           DIAS: ${{ github.event_name == 'workflow_dispatch' && inputs.dias || '7' }}
           MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || vars.SERIES_MODO || 'ensaio' }}
 

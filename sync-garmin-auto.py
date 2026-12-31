@@ -40,6 +40,8 @@ except ImportError:
 
 import urllib.request as urlreq
 
+import garmin_sessao
+
 
 def log(msg):
     ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -1258,9 +1260,7 @@ def main():
     dias_saude = env_int("DIAS_SAUDE", DIAS_SAUDE, 1, 365)
     log(f"Janela de saúde usada no sync: {dias_saude} dia(s)")
 
-    senha_env = os.environ.get("GARMIN_PASSWORD", "")
-
-    # Tenta sessão salva primeiro; se falhar usa senha do ambiente (GitHub Actions)
+    # Tenta sessão salva primeiro; no GitHub Actions entra pelo garmin_sessao.py
     api = None
     if os.path.exists(SESSION_DIR):
         try:
@@ -1271,13 +1271,8 @@ def main():
             api = None
 
     if api is None:
-        if not senha_env:
-            log("ERRO: sem sessão e sem GARMIN_PASSWORD. Configure o secret no GitHub.")
-            sys.exit(1)
         try:
-            api = Garmin(GARMIN_EMAIL, senha_env)
-            api.login()
-            log("Login OK (GARMIN_PASSWORD)")
+            api = garmin_sessao.abrir(GARMIN_EMAIL, log)
         except Exception as e:
             log(f"ERRO no login: {e}")
             sys.exit(1)
