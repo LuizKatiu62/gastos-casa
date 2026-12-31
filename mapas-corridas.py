@@ -51,19 +51,19 @@ def velocidade(det, n=120):
 
 
 def main():
-    from garminconnect import Garmin
-    senha = os.environ.get("GARMIN_PASSWORD", "")
-    if not senha:
-        sys.exit("Falta o secret GARMIN_PASSWORD")
-    api = Garmin(EMAIL, senha)
-    api.login()
+    from garmin_sessao import ErroSessao, abrir
+    try:
+        api = abrir(EMAIL, print)
+    except ErroSessao as e:
+        sys.exit(f"Login: {e}")
     A = api.get_activities_by_date(f"{ANO}-01-01", f"{ANO}-12-31")
     saida, com, sem, falhas = [], 0, 0, 0
     for a in A:
         tipo = (a.get("activityType") or {}).get("typeKey", "")
         if tipo not in CORRIDAS:
             continue
-        r = {"id": str(a.get("activityId", "")), "tipo": tipo, "km": round((a.get("distance") or 0) / 1000, 2),
+        r = {"id": str(a.get("activityId", "")), "tipo": tipo, "data": (a.get("startTimeLocal") or "")[:10],
+             "dur": round(a.get("duration") or 0), "km": round((a.get("distance") or 0) / 1000, 2),
              "mov": round(a.get("movingDuration") or a.get("duration") or 0), "sobe": round(a.get("elevationGain") or 0)}
         det = None
         for espera in (3, 10, 0):

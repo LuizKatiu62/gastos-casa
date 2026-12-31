@@ -17,11 +17,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install garminconnect
+      - run: pip install garminconnect==0.3.2 cryptography
       - name: Baixar o desenho dos percursos
         run: python mapas-corridas.py
         env:
-          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          GARMIN_TOKENS: ${{ secrets.GARMIN_TOKENS }}
+          FIREBASE_EMAIL: ${{ secrets.FIREBASE_EMAIL }}
+          FIREBASE_PASSWORD: ${{ secrets.FIREBASE_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: mapas-2026
